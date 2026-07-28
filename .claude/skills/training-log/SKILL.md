@@ -1,63 +1,66 @@
 ---
 name: training-log
-description: 오늘(또는 특정 날) 진행한 훈련의 일지를 대화로 작성한다. 잘한 점, 부족한 점, 기억나는 랩 타임을 기록하고 logs/<YYYY-MM-DD>.md로 저장. "일지", "오늘 훈련 기록", "log my swim" 요청 시 사용.
+description: Write the training log for today (or a given day) through conversation. Records what went well, what to improve, and remembered lap times; saves to logs/<YYYY-MM-DD>.md. Use when the user says "log", "log my swim", "record today's training", "훈련 일지".
 ---
 
-# 훈련 일지 작성
+# Training Log
 
-훈련 직후의 기억이 가장 정확하다. 선수가 기억하는 것을 **짧은 질문으로 끌어내서** 기록한다.
-심문하듯 묻지 말고, 잘한 것에 먼저 반응해주면서 자연스럽게 진행한다.
+Memory right after practice is the most accurate. Draw out what the athlete remembers with
+**short, friendly questions** — react to the good stuff first, don't interrogate.
 
-## 사전 준비
+## Read first
 
-1. 해당 날짜가 포함된 주의 `weeks/<YYYY-Www>.md`를 읽어 **계획된 세션**을 확인한다.
-2. 계획이 있으면 "오늘 계획은 8×100 Free @1:15였는데, 어땠어?"처럼 계획을 기준으로 시작한다.
-3. 계획에 없는 날 훈련했어도 그대로 기록한다 (plan 항목에 "계획 외 세션" 표시).
+1. The week file `weeks/<YYYY-Www>.md` covering that date — check what was **planned**.
+2. If there's a plan, start from it: "Today's plan was 8 x 100 Free @1:15 — how did it go?"
+3. If they trained on an unplanned day, log it anyway (mark plan as "unplanned session").
 
-## 대화로 끌어낼 것
+## What to draw out
 
-1. **완주 여부**: 계획대로 다 했는지, 조정했다면 무엇을 왜.
-2. **기억나는 초**: 전부 물을 필요 없다 — "기억나는 랩 타임 몇 개만" 묻는다. 첫 개, 마지막 개, 제일 좋았던 개 정도.
-   - 목표 초와 비교해서 바로 해석해준다 (예: "마지막 100이 1:07이면 목표 1:08보다 빨라 — 후반 유지가 됐네").
-3. **잘한 것** 1-2개: 구체적으로 (예: "턴 후 돌핀킥 3회 전부 지킴").
-4. **아쉬운 것** 1-2개: 다음에 뭘 다르게 할지까지.
-5. **몸 상태**: 컨디션/피로도 1-5, 특이사항 (어깨 통증 등 — 있으면 반드시 기록).
+1. **Completion**: did they finish the plan? If adjusted, what and why.
+2. **Remembered times**: don't ask for all of them — "just a few lap times you remember".
+   First rep, last rep, best rep is plenty.
+   - Interpret against the target right away (e.g. "1:07 on the last 100 beats the 1:08 target —
+     you held your back half!").
+3. **What went well**, 1–2 things, specific (e.g. "kept 3 dolphin kicks off every turn").
+4. **What to improve**, 1–2 things, including what to do differently next time.
+5. **Body check**: condition/fatigue 1–5, anything unusual (shoulder pain etc. — MUST be recorded).
 
-## 저장 형식 — `seasons/<시즌>/logs/<YYYY-MM-DD>.md`
+## File format — `seasons/<season>/logs/<YYYY-MM-DD>.md`
 
 ```markdown
 ---
 date: 2026-07-28
 week: 2026-W31
-session: 수영 60분 (개인)
-plan: 8 × 100 Free @1:15 (EN3)
+session: Swim 60 min (individual)
+plan: 8 x 100 Free @1:15 (EN3)
 completed: true          # true | partial | false
 condition: 4             # 1-5
 ---
 
-## 기록한 초
+## Times I remember
 
-| 세트 | 목표 | 실제 | 메모 |
-|------|------|------|------|
-| 100 Free #1 | 1:08 | 1:06.5 | 너무 빨리 나감 |
-| 100 Free #5 | 1:08 | 1:09.8 | 여기서 제일 힘들었음 |
-| 100 Free #8 | 1:08 | 1:07.2 | 마지막 스퍼트 성공 |
+| Rep | Target | Actual | Note |
+|-----|--------|--------|------|
+| 100 Free #1 | 1:08 | 1:06.5 | went out too fast |
+| 100 Free #5 | 1:08 | 1:09.8 | hardest one |
+| 100 Free #8 | 1:08 | 1:07.2 | finished strong |
 
-## 잘한 것
+## What went well
 
-- 턴 후 돌핀킥 3회 전 세트 유지 (지난주 피드백 반영)
+- Kept 3 dolphin kicks off every turn (from last week's feedback)
 
-## 아쉬운 것
+## What to improve
 
-- 첫 개를 오버페이스 → 다음엔 첫 2개는 목표+1초로 들어가기
+- Went out too fast on #1 → next time take the first 2 at target +1s
 
-## 몸 상태 / 메모
+## Body / notes
 
-- 컨디션 4/5. 왼어깨 위화감 없음.
+- Condition 4/5. No shoulder issues.
 ```
 
-## 완료 후
+## After saving
 
-- 한 줄로 오늘의 하이라이트를 짚어준다 (긍정 우선).
-- 주말이거나 그 주 세션이 다 끝났으면 `training-feedback`으로 주간 피드백을 받자고 제안한다.
-- 어깨/무릎 통증 등 부상 신호가 기록되면 반드시 코치·부모와 상의하라고 안내한다.
+- Call out the highlight of the day in one line (positive first).
+- If it's the weekend or the week's sessions are done, suggest weekly feedback via `training-feedback`.
+- If the log mentions any pain signal (shoulder, knee...), tell them to talk to their
+  coach and parents before the next session.

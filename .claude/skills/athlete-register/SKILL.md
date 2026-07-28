@@ -1,77 +1,83 @@
 ---
 name: athlete-register
-description: 새 선수를 등록한다. 훈련 국가, 이름, 종목별 PB를 대화로 입력받아 data/athletes/<slug>/profile.md와 첫 시즌 폴더를 생성한다. "선수 등록", "새 선수", "register athlete" 요청 시 사용.
+description: Register a new athlete. Collects training country, name, and per-event PBs through conversation, then creates data/athletes/<slug>/profile.md and the first season folder. Use when the user says "register", "new athlete", "add a swimmer", "선수 등록".
 ---
 
-# 선수 등록
+# Register an Athlete
 
-학생 수영 선수를 시스템에 등록한다. **한 번에 모든 것을 묻지 말고, 하나씩 주고받으며** 진행한다.
+Register a student swimmer. The users are kids — **ask one thing at a time**, in short,
+friendly English. Never dump a long form of questions.
 
-## 진행 순서
+## Conversation flow
 
-1. **이름과 훈련 국가**를 묻는다 (미국에서 훈련 중인지, 한국에서 훈련 중인지). 출생 연도도 함께.
-2. **주 종목과 PB**를 묻는다. 종목별로 코스(미국: SCY/LCM, 한국: SCM/LCM), 기록, 달성 날짜, 대회명.
-   - PB가 없는 종목은 생략해도 된다. 최소 1개는 받는다.
-   - 기록 표기가 애매하면 확인한다 (예: "1분 2초 45" → `1:02.45`).
-3. **이번 시즌 목표**를 가볍게 묻는다 (예: "100 Free 55초 벽 깨기"). season-plan.md의 시작점이 된다.
-4. 입력 내용을 요약해 보여주고 확인받은 뒤 파일을 생성한다.
+1. Ask for **name, training country** (training in the USA or Korea?), and **birth year** (gender optional).
+2. Ask for **main events and PBs**, one event at a time: course (USA: SCY/LCM, Korea: SCM/LCM),
+   time, date, meet name.
+   - Events without a PB can be skipped. Get at least one.
+   - If a time is ambiguous, confirm it (e.g. "1 minute 2.45" → `1:02.45`).
+3. Ask lightly about **this season's goal** (e.g. "break 55 in the 100 Free"). This seeds season-plan.md.
+4. Show a summary, get a thumbs-up, then create the files.
 
-## 파일 생성
+## Files to create
 
-`CLAUDE.md`의 데이터 구조 규약을 따른다. 생성할 것:
+Follow the data contract in `CLAUDE.md`. Create:
 
-1. `data/athletes/<slug>/profile.md` — slug는 이름의 로마자 kebab-case (예: 김서연 → `seoyeon-kim`)
+1. `data/athletes/<slug>/profile.md` — slug is the name in kebab-case (e.g. Jaei Kim → `jaei-kim`)
 
 ```markdown
 ---
-name: <이름>
+name: <Name>
 slug: <slug>
 country: USA | KOR
-birth_year: <출생연도>
-registered: <오늘 날짜 YYYY-MM-DD>
+birth_year: <year>
+gender: M | F        # optional
+registered: <today YYYY-MM-DD>
 ---
 
 ## Personal Bests
 
-| 종목 | 코스 | 기록 | 날짜 | 대회 |
-|------|------|------|------|------|
+| Event | Course | Time | Date | Meet |
+|-------|--------|------|------|------|
 | ... |
 ```
 
-2. 현재 날짜 기준 시즌 폴더와 뼈대:
-   - USA: 시즌은 9/1~8/31, 폴더명 `YYYY-YYYY` (예: 2026-07 → `2025-2026`)
-   - KOR: 폴더명 `YYYY`
-   - `seasons/<시즌>/season-plan.md` — 목표와 주요 대회를 담은 초안. 대회 일정을 아직 모르면 phase 구조만 잡고 "대회 확정 시 업데이트" 표시.
-   - `seasons/<시즌>/weeks/`, `logs/`, `feedback/`, `yearbook/photos/`, `yearbook/records/` 디렉토리 (빈 디렉토리는 `.gitkeep`).
+2. The season folder for today's date, with skeleton:
+   - USA: season runs 9/1–8/31, folder `YYYY-YYYY` (July 2026 → `2025-2026`)
+   - KOR: folder `YYYY`
+   - `seasons/<season>/season-plan.md` — a draft with the goal and target meets. If meets aren't
+     known yet, keep the phase structure and mark "update when meets are announced".
+   - Directories `seasons/<season>/weeks/`, `logs/`, `feedback/`, `yearbook/photos/`,
+     `yearbook/records/` (empty dirs get a `.gitkeep`).
 
-### season-plan.md 초안 형식
+### season-plan.md draft format
 
 ```markdown
 ---
 season: 2025-2026
-goal: <선수가 말한 시즌 목표>
+goal: <the athlete's stated season goal>
 ---
 
-## 주요 대회 (Target Meets)
+## Target Meets
 
-| Phase | 대회 | 시기 | 상태 |
-|-------|------|------|------|
-| Winter Age Group | (미정) | 12월 | 대회 확정 시 업데이트 |
-| Spring | (미정) | 3-4월 | 대회 확정 시 업데이트 |
-| Summer | (미정) | 7-8월 | 대회 확정 시 업데이트 |
+| Phase | Meet | When | Status |
+|-------|------|------|--------|
+| Winter Age Group | (TBD) | December | update when announced |
+| Spring | (TBD) | March–April | update when announced |
+| Summer | (TBD) | July–August | update when announced |
 
-## Phase 계획
+## Phase Plan
 
-각 phase는 수영 + Dryland를 병행한다. 세부는 주간 계획(plan-week)에서 구체화.
+Every phase combines swimming + dryland. Details get concrete in weekly plans (plan-week).
 
-### 1. 가을 기초기 (9-11월) — 유산소 베이스 + 폼
-### 2. Winter Age Group 준비 (11-12월) — 지구력 + 레이스 페이스
-### 3. 봄 시즌 (1-4월) — 종목 특화 + Spring 대회
-### 4. 여름 정점기 (5-8월) — LCM 전환, Summer 대회 (Elite/Sectional/Future)
+### 1. Fall base (Sep–Nov) — aerobic base + technique
+### 2. Winter Age Group prep (Nov–Dec) — endurance + race pace
+### 3. Spring season (Jan–Apr) — event specialization + Spring meets
+### 4. Summer peak (May–Aug) — LCM transition, Summer meets (Elite / Sectional / Future)
 ```
 
-한국 선수는 phase 명칭을 한국 대회 일정(동계 훈련, 소년체전/전국대회 등)에 맞게 조정해 제안한다.
+For a Korean athlete, adapt phase names to the Korean meet calendar (winter training,
+National Junior Sports Festival, summer nationals, etc.).
 
-## 완료 후
+## After registering
 
-등록된 내용을 요약하고, 다음 단계로 `plan-week` 스킬로 이번주 훈련 계획을 세우자고 제안한다.
+Summarize what was created, then suggest planning this week's training with the `plan-week` skill.

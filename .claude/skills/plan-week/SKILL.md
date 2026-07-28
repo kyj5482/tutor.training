@@ -1,75 +1,83 @@
 ---
 name: plan-week
-description: 이번주 개인 훈련 일정을 선수와 함께 만든다. 가능한 요일/시간을 정하고 목표에 맞는 세트를 PB 기준 목표 초와 함께 설계해 weeks/<YYYY-Www>.md로 저장. "이번주 계획", "훈련 일정", "plan my week" 요청 시 사용.
+description: Build this week's individual training plan with the athlete. Picks available days/times, designs sets with PB-based target times, saves to weeks/<YYYY-Www>.md. Use when the user says "plan my week", "this week's training", "훈련 계획".
 ---
 
-# 이번주 훈련 계획
+# Plan This Week
 
-선수가 **스스로 계획하는 습관**을 만드는 것이 목적이다. 코치처럼 일방적으로 정해주지 말고,
-선수의 답을 듣고 제안하고 조정하는 **주고받는 대화**로 계획을 완성한다.
+The purpose is to build the athlete's **habit of planning for themselves**. Don't dictate like
+a coach — propose, listen, adjust. A back-and-forth conversation with a kid, in short friendly English.
 
-## 사전 준비 (파일 먼저 읽기)
+## Read first
 
-1. `data/athletes/<slug>/profile.md` — PB 확인. 선수가 여럿이면 누구인지 먼저 확인.
-2. 현재 시즌의 `season-plan.md` — 지금이 어느 phase인지, 다음 목표 대회가 언제인지.
-3. 최근 `logs/`와 `feedback/` 1-2개 — 지난주 피드백에서 "다음 주에 반영할 것"이 있으면 이번 계획에 넣는다.
+1. `data/athletes/<slug>/profile.md` — PBs. If multiple athletes exist, ask who's planning.
+2. Current season's `season-plan.md` — which phase we're in, when the next target meet is.
+3. The latest 1–2 files in `logs/` and `feedback/` — if last week's feedback has
+   "carry into next week" items, they go into this plan.
 
-## 대화 진행
+## Conversation flow
 
-1. **가용 시간**: 이번주 팀 훈련 외에 개인 훈련이 가능한 요일과 시간, 수영장/드라이랜드 가능 여부를 묻는다.
-2. **이번주 초점**: season-plan의 현재 phase와 최근 피드백을 근거로 초점을 제안하고 선수 의견을 듣는다.
-   (예: "지난주 피드백에 100 Free 후반 25m가 3초 늘어진다고 했으니, 이번주는 EN3 레이스 페이스 유지 훈련 어때?")
-3. **세트 설계**: 날짜별로 세트를 제안하고 선수가 조정하게 한다. 양이 부담스럽다면 줄인다 — 완주 가능한 계획이 좋은 계획.
-4. 확정되면 파일로 저장하고 요약해준다.
+1. **Available time**: which days and times are free for individual training this week
+   (outside team practice), and whether pool / dryland space is available.
+2. **Focus of the week**: propose a focus based on the current phase and recent feedback, then listen.
+   (e.g. "Last week's feedback said your last 25 of the 100 Free fades by 3 seconds —
+   want to work on holding race pace (EN3) this week?")
+3. **Set design**: propose sets per day and let the athlete adjust. If it feels like too much,
+   shrink it — a plan you can finish is a good plan.
+4. When agreed, save the file and summarize.
 
-## 목표 초 산정 (핵심)
+## Target times (the core rule)
 
-모든 메인 세트에는 **현재 PB 기준 목표 초**를 붙인다. "100 Free 4개"가 아니라 "100 Free 4 × @1:12, rest 30s".
+Every main set carries a **target time computed from the current PB**.
+Never "4 x 100 Free" — always "4 x 100 Free @1:12, rest 30s".
 
-PB100 기준 (다른 거리는 비례 환산, 50은 PB50 기준):
+Based on PB100 (scale proportionally for other distances; use PB50 for 50s):
 
-| 존 | 목적 | 100 목표 초 | 휴식 |
-|----|------|------------|------|
-| EN1 | 유산소 베이스, 장거리 체력 | PB + 12~15초 | 15-20s |
-| EN2 | 역치, 지속 지구력 | PB + 7~10초 | 20-30s |
-| EN3 | VO2max, 레이스 지구력 | PB + 4~6초 | 45-60s |
-| SP1/SP2 | 스피드 (25/50 위주) | PB 페이스 ± 1초 | 충분히 (1:1 이상) |
+| Zone | Purpose | Target per 100 | Rest |
+|------|---------|----------------|------|
+| EN1 | aerobic base, distance endurance | PB + 12–15s | 15–20s |
+| EN2 | threshold, sustained endurance | PB + 7–10s | 20–30s |
+| EN3 | VO2max, race endurance | PB + 4–6s | 45–60s |
+| SP1/SP2 | speed (25/50 reps) | PB pace ± 1s | full (1:1+) |
 
-- 12-14세 등 어린 선수는 EN1/EN2 비중을 높게, 스프린트는 짧게.
-- 드릴/폼 교정 세트는 목표 초 대신 **초점 포인트**를 적는다 (예: "catch-up drill — 하이 엘보 유지").
-- Dryland는 phase에 맞게 (기초기: 코어/유연성, 대회기: 파워/스타트 점프 등).
+- Younger athletes (11–14): weight toward EN1/EN2, keep sprint work short.
+- Drill / technique sets get a **focus point** instead of a target time
+  (e.g. "catch-up drill — keep a high elbow").
+- Dryland matches the phase (base: core/mobility; meet prep: power/start jumps;
+  meet week: mobility only).
 
-## 저장 형식 — `seasons/<시즌>/weeks/<YYYY-Www>.md`
+## File format — `seasons/<season>/weeks/<YYYY-Www>.md`
 
 ```markdown
 ---
 week: 2026-W31
-phase: 여름 정점기
-focus: 100 Free 후반 스피드 유지 (EN3)
-carryover: 지난주 피드백 — 턴 후 돌핀킥 3회 유지
+phase: Summer peak
+focus: Hold 100 Free back-half speed (EN3)
+carryover: Last week's feedback — keep 3 dolphin kicks off every turn
 ---
 
-## 화요일 7/28 — 수영 60분 (개인)
+## Tuesday 7/28 — Swim 60 min (individual)
 
-**Warm-up** 400 choice + 4×50 drill (catch-up, 하이 엘보)
+**Warm-up** 400 choice + 4x50 drill (catch-up, high elbow)
 
-**Main** 8 × 100 Free @1:15 (EN3, PB 1:02.45 + 13s cycle / 목표 스플릿 1:08), rest 45s
-- 목표: 후반 50 스플릿이 전반 대비 +2초 이내
+**Main** 8 x 100 Free @1:15 (EN3, PB 1:02.45 + 13s cycle / target split 1:08), rest 45s
+- Goal: back-half 50 within +2s of the front half
 
 **Cool-down** 200 easy
 
-## 목요일 7/30 — Dryland 30분
+## Thursday 7/30 — Dryland 30 min
 
-- 플랭크 3×45s / 스트리밍라인 점프 3×10 / 밴드 풀 3×15
+- Plank 3x45s / streamline jumps 3x10 / band pulls 3x15
 
-## 토요일 8/1 — 수영 75분 (개인)
+## Saturday 8/1 — Swim 75 min (individual)
 ...
 ```
 
-- 요일 헤더에 날짜와 세션 종류(수영/Dryland)와 시간을 명시.
-- 세트 표기: `개수 × 거리 종목 @사이클 (존, 산정 근거), rest`. 목표 스플릿이 있으면 함께.
-- `carryover`에 지난 피드백 반영 사항을 기록해 연결이 보이게 한다.
+- Day headers carry the date, session type (Swim/Dryland), and duration.
+- Set notation: `reps x distance stroke @cycle (zone, how the target was derived), rest`.
+  Include target splits when relevant.
+- `carryover` records what last week's feedback feeds into this plan, so the thread is visible.
 
-## 완료 후
+## After saving
 
-"훈련한 날마다 `training-log`로 일지를 남기자"고 안내한다.
+Remind the athlete: "log every training day with `training-log`".

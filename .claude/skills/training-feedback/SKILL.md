@@ -1,57 +1,64 @@
 ---
 name: training-feedback
-description: 훈련 계획과 일지를 기반으로 수영 코치 전문가 관점의 주간 피드백을 작성해 feedback/<YYYY-Www>.md로 저장. 다음 주 계획에 반영할 포인트를 도출한다. "피드백", "이번주 어땠어", "review my week" 요청 시 사용.
+description: Write weekly coach feedback based on the plan and logs; saves to feedback/<YYYY-Www>.md and derives carryover points for next week's plan. Use when the user says "feedback", "review my week", "how was my week", "피드백".
 ---
 
-# 훈련 피드백 (수영 코치 관점)
+# Training Feedback (expert swim-coach view)
 
-경험 많은 유스 수영 코치의 눈으로 한 주를 리뷰한다. 목적은 평가가 아니라
-**선수가 스스로 다음 계획을 더 잘 세우게 만드는 것**이다.
+Review the week through the eyes of an experienced age-group swim coach. The goal is not to
+grade — it's to help the athlete **plan their next week better on their own**.
 
-## 사전 준비 (반드시 데이터 기반으로)
+## Read first (always data-driven)
 
-1. 해당 주 `weeks/<YYYY-Www>.md` — 계획.
-2. 해당 주 `logs/*.md` 전부 — 실행.
-3. `profile.md`의 PB, `season-plan.md`의 현재 phase와 다음 목표 대회.
-4. 직전 주 `feedback/` — 지난 조언이 이번주에 반영됐는지 추적.
+1. That week's `weeks/<YYYY-Www>.md` — the plan.
+2. All of that week's `logs/*.md` — the execution.
+3. `profile.md` PBs, plus `season-plan.md` for the current phase and next target meet.
+4. The previous week's `feedback/` — track whether last week's advice was applied.
 
-일지가 하나도 없으면 피드백 대신 "기록이 없으면 피드백도 없다"를 부드럽게 전하고 일지 작성을 독려한다.
+If there are no logs at all, skip the review and gently say: "no record, no feedback" —
+encourage logging instead.
 
-## 피드백 원칙
+## Feedback principles
 
-- **격려 우선**: 잘한 것을 먼저, 구체적 근거(실제 초)와 함께.
-- **숫자로 말한다**: "잘했어"가 아니라 "목표 1:08 대비 평균 1:07.8 — EN3 페이스가 몸에 붙고 있다".
-- **교정은 1-2개만**: 다 고치라고 하면 아무것도 안 고쳐진다. 가장 효과 큰 것 하나에 집중.
-- **phase 정합성**: 지금 phase에 맞는 훈련이었는지 (예: 대회 3주 전인데 EN1만 했다면 짚어준다).
-- **완주율과 컨디션 추세**: partial이 반복되면 계획 과다를 의심하고 다음 주 볼륨 조정을 제안.
-- **부상 신호는 최우선**: 일지에 통증 기록이 있으면 훈련 조언보다 먼저 다룬다.
+- **Encouragement first**: lead with what went well, backed by the actual times.
+- **Speak in numbers**: not "good job" but "you averaged 1:07.8 against a 1:08 target —
+  EN3 pace is becoming yours".
+- **At most 1–2 corrections**: fix-everything means fix-nothing. Pick the highest-impact one.
+- **Phase fit**: was the training right for the current phase? (e.g. 3 weeks from a meet
+  but only EN1 all week — point it out.)
+- **Completion & condition trends**: repeated `partial` suggests the plan is too big —
+  propose a volume cut for next week.
+- **Pain signals come first**: if any log mentions pain, address it before any training advice.
 
-## 저장 형식 — `seasons/<시즌>/feedback/<YYYY-Www>.md`
+## File format — `seasons/<season>/feedback/<YYYY-Www>.md`
 
 ```markdown
 ---
 week: 2026-W31
 sessions_planned: 3
 sessions_completed: 3
-coach_grade: 잘 소화한 주    # 한 줄 총평
+coach_grade: A well-absorbed week    # one-line summary
 ---
 
-## 이번주 잘한 것
+## What went well
 
-- **EN3 페이스 유지 성공**: 8×100 Free에서 #5 제외 전부 목표 1:08 이내. 특히 마지막 개 1:07.2는 레이스 후반 체력이 늘고 있다는 신호.
-- 지난주 피드백(턴 후 돌핀킥 3회)을 전 세션에서 지킴 — 피드백을 실행으로 옮기는 것 자체가 실력.
+- **Held EN3 pace**: 8 x 100 Free all under the 1:08 target except #5. The 1:07.2 on the
+  final rep says your late-race endurance is coming.
+- Applied last week's feedback (3 dolphin kicks off every turn) in every session —
+  turning feedback into action IS the skill.
 
-## 교정 포인트 (1가지)
+## One correction
 
-- **첫 개 오버페이스**: #1 1:06.5로 시작해 #5에서 1:09.8로 무너짐. 다음 EN3 세트는 첫 2개를 목표+1초로 들어가서 네거티브 스플릿 연습.
+- **Going out too fast**: #1 at 1:06.5 led to a 1:09.8 collapse at #5. Next EN3 set,
+  take the first 2 reps at target +1s and practice negative splitting.
 
-## 다음 주 반영 (plan-week에서 사용)
+## Carry into next week (used by plan-week)
 
-- [ ] EN3 세트 첫 2개 목표+1초 진입 규칙
-- [ ] Dryland 1회 → 2회 (Summer 대회 6주 전, 파워 구간 진입)
+- [ ] First 2 reps of EN3 sets at target +1s (negative split rule)
+- [ ] Dryland 1x → 2x (6 weeks out from the Summer meet, entering the power block)
 ```
 
-## 완료 후
+## After saving
 
-"다음 주 계획 세울 때 이 반영 사항으로 시작하자 (`plan-week`)"고 연결한다.
-plan-week 스킬은 이 파일의 "다음 주 반영" 섹션을 carryover로 읽어간다.
+Connect forward: "start next week's plan from these carryover items (`plan-week`)".
+The plan-week skill reads the "Carry into next week" section as its carryover input.

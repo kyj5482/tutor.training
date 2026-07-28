@@ -1,37 +1,136 @@
 # tutor.training 🏊
 
-학생 수영 선수가 팀 훈련 외 개인 훈련을 **스스로 계획하고, 기록하고, 피드백 받는** 습관을 만드는 플랫폼.
+**Plan your own swim training. Log it. Get feedback. Watch yourself grow.**
 
-## 사용법 (선수)
+This is YOUR training notebook. Not your coach's, not your parents' — yours.
+You talk to Claude, and Claude helps you plan your week, write your log, and
+review how it went. Everything gets saved, and at the end of the season it
+becomes your yearbook.
 
-Claude Code에서 대화로 진행한다:
+---
 
-| 하고 싶은 것 | 말하면 되는 것 |
-|---|---|
-| 선수 등록 | "선수 등록할래" (이름, 훈련 국가, PB) |
-| 이번주 계획 | "이번주 훈련 계획 세우자" — PB 기준 목표 초까지 함께 설계 |
-| 훈련 일지 | "오늘 훈련 기록할래" — 잘한 것/아쉬운 것/기억나는 초 |
-| 주간 피드백 | "이번주 피드백 해줘" — 코치 관점 리뷰 + 다음 주 반영 포인트 |
+## 🚀 Getting started (one time only)
 
-모든 데이터는 `data/athletes/<이름>/` 아래 마크다운으로 쌓인다. 구조는 `CLAUDE.md` 참고.
+1. Open this project in **Claude Code** (ask a parent to help the first time).
+2. Say hi and tell Claude you want to register:
 
-## 사용법 (부모)
+   > **You:** I want to register as a swimmer
 
-대회 사진과 기록을 직접 폴더에 넣으면 yearbook에 나타난다:
+3. Claude will ask you a few easy questions, one at a time:
+   - Your name and where you train (USA or Korea)
+   - Your best times (PBs) — it's OK if you only remember one or two!
+   - What you want to achieve this season
 
-- 사진: `data/athletes/<선수>/seasons/<시즌>/yearbook/photos/`
-- 기록: `.../yearbook/records/<날짜>-<대회>.md` (frontmatter의 `photo:`로 사진 연결)
+That's it. You're in. 🎉
 
-시즌 폴더명: 미국 훈련 선수는 `2025-2026` (9/1~8/31), 한국 훈련 선수는 `2026`.
+---
 
-## 웹 사이트
+## 📅 Every week: plan your training
 
-`main`에 push하면 GitHub Actions가 자동으로 빌드해 **GitHub Pages**로 배포한다.
-저장소 Settings → Pages → Source를 **GitHub Actions**로 한 번만 설정하면 된다.
+**When:** Sunday evening or Monday, before the week starts.
 
-로컬 미리보기:
+> **You:** Let's plan my week
+
+Claude will ask:
+
+1. **"Which days are you free?"** — tell it the days you can swim or do dryland
+   outside team practice (even one day is fine).
+2. **"What should we work on?"** — Claude looks at your last feedback and suggests
+   a focus. You can say yes, or pick something else. It's your plan.
+3. **Claude proposes the sets** — with target times based on YOUR best times.
+   Too hard? Say so. Too easy? Say that too. You build it together.
+
+💡 A plan you can actually finish beats a giant plan you quit halfway.
+
+---
+
+## ✏️ After every practice: write your log
+
+**When:** right after practice, while you still remember. Takes 3 minutes.
+
+> **You:** I want to log today's training
+
+Claude will ask things like:
+
+- "Did you finish the plan?"
+- "Tell me a few times you remember" — just 2 or 3 is perfect (first one,
+  last one, best one)
+- "What went well?" and "What would you do differently?"
+- "How did your body feel, 1 to 5?" — **if anything hurt, always say so!**
+
+---
+
+## 🧑‍🏫 End of the week: get feedback
+
+**When:** after your last session of the week.
+
+> **You:** How was my week?
+
+Claude reviews your plan and your logs like a real coach:
+what you did well (with your actual numbers!), ONE thing to fix, and
+what to carry into next week. Next week's plan starts from there —
+that's how you get better every single week.
+
+---
+
+## 📖 Your Yearbook (for parents too!)
+
+Every meet, every big moment of the season gets collected into a yearbook
+you can replay like an album.
+
+**Parents:** after a meet, you can add photos and stories directly:
+
+1. Drop photos into:
+   `data/athletes/<name>/seasons/<season>/yearbook/photos/`
+2. Write a short story in:
+   `data/athletes/<name>/seasons/<season>/yearbook/records/2026-08-16-summer-champs.md`
+
+   ```markdown
+   ---
+   title: Summer Champs — first time under 1:06!
+   date: 2026-08-16
+   meet: Summer Age Group Championships
+   photo: 2026-08-16-summer-champs.jpg
+   ---
+
+   What happened, how it felt, what coach said...
+   ```
+
+3. Commit and push — the yearbook page updates by itself.
+
+**Season folders:** USA swimmers use `2025-2026` (the season runs Sep 1 – Aug 31).
+Korean swimmers use `2026` (calendar year).
+
+---
+
+## 🌐 The website
+
+Everything you write shows up on the website — your dashboard, your plans,
+your logs, your yearbook:
+
+**https://kyj5482.github.io/tutor.training/**
+
+It rebuilds automatically when anything is pushed to `main`.
+(One-time setup for the repo owner: Settings → Pages → Deploy from a branch →
+`main` / `/docs`.)
+
+Preview on your computer:
 
 ```bash
 node web/build.js
-cd dist && python3 -m http.server 3111   # http://localhost:3111
+cd docs && python3 -m http.server 3111    # open http://localhost:3111
 ```
+
+---
+
+## 🗣️ Language
+
+Everything is in **English** for now. Korean support can be added later —
+the data format and site are designed so Korean can layer on top.
+
+## For the curious 🤓
+
+- All your data is just markdown files in `data/athletes/` — you can read
+  everything with any text editor. It's yours forever.
+- The site builder is one dependency-free script: `web/build.js`.
+- The rules Claude follows live in `CLAUDE.md` and `.claude/skills/`.

@@ -1,91 +1,104 @@
-# tutor.training — 학생 수영 선수 셀프 훈련 플랫폼
+# tutor.training — Self-Directed Training Platform for Student Swimmers
 
-학생 선수가 팀 훈련 외 개인 훈련을 **스스로 계획하고, 기록하고, 피드백 받는** 습관을 만들기 위한 프로젝트.
-코치가 시켜서 하는 훈련이 아니라, 선수 본인이 목표를 향해 주도적으로 성장하는 것이 목표다.
+Helps student swimmers plan, log, and get feedback on their **own training outside team practice**.
+The goal is not to follow a coach's orders passively, but to become an athlete who plans
+their own path and builds a self-feedback habit through records.
 
-## 구성
+## Components
 
-1. **클로드 코드 스킬** (`.claude/skills/`) — 대화로 데이터를 만들어가는 도구
-   - `athlete-register` — 선수 등록 (훈련 국가, 이름, 종목별 PB)
-   - `plan-week` — 이번주 훈련 일정 계획 (PB 기반 목표 초 세팅)
-   - `training-log` — 훈련 일지 작성 (잘한 점 / 부족한 점 / 기억나는 랩 타임)
-   - `training-feedback` — 수영 코치 전문가 관점의 피드백
-2. **웹 서비스** (`web/`) — 위 데이터를 읽어 정적 사이트를 생성하는 빌더 + yearbook. GitHub Pages로 배포.
+1. **Claude Code skills** (`.claude/skills/`) — conversational tools that create the data
+   - `athlete-register` — register an athlete (training country, name, PBs by event)
+   - `plan-week` — plan this week's training (target times derived from PBs)
+   - `training-log` — log a training day (what went well / what to improve / remembered lap times)
+   - `training-feedback` — expert swim-coach feedback based on plans and logs
+2. **Web site** (`web/`) — static site builder that reads the data. Deployed to GitHub Pages
+   from the `main` branch (`docs/` folder).
 
-## 데이터 구조 (핵심 규약)
+## Language policy
 
-모든 데이터는 마크다운 + 폴더 구조. 웹 서비스와 스킬 모두 이 구조를 따른다.
+**English is the default** for all user-facing text: skills, site, README, and generated data files.
+Korean may be added later — keep wording easy to localize (no hard-coded string tricks), and if a
+`lang` field or Korean variant is introduced, it must layer on top without breaking English defaults.
+
+## Data structure (core contract)
+
+All data is markdown + folders. Both the skills and the site builder follow this.
 
 ```
 data/athletes/<slug>/
-├── profile.md                      # frontmatter: name, slug, country, birth_year + PB 테이블
-└── seasons/<시즌>/
-    ├── season-plan.md              # 연간 계획 (Winter Age Group / Spring / Summer 등 phase)
-    ├── weeks/<YYYY-Www>.md         # 주간 훈련 계획 (예: 2026-W31.md)
-    ├── logs/<YYYY-MM-DD>.md        # 훈련 일지 (하루 1파일)
-    ├── feedback/<YYYY-Www>.md      # 코치 피드백 (주 단위)
+├── profile.md                      # frontmatter: name, slug, country, birth_year, gender + PB table
+└── seasons/<season>/
+    ├── season-plan.md              # year plan (phases: Winter Age Group / Spring / Summer ...)
+    ├── weeks/<YYYY-Www>.md         # weekly training plan (e.g. 2026-W31.md)
+    ├── logs/<YYYY-MM-DD>.md        # training log (one file per day)
+    ├── feedback/<YYYY-Www>.md      # coach feedback (weekly)
     └── yearbook/
-        ├── photos/                 # 부모가 직접 업로드하는 사진 (jpg/png/svg)
-        └── records/*.md            # 대회 기록, 한 해의 순간들 (md)
+        ├── photos/                 # photos uploaded directly by parents (jpg/png/svg)
+        └── records/*.md            # meet results and moments of the year (md)
 ```
 
-### 시즌 폴더 명명 규칙 (국가별로 다름 — 중요)
+### Season folder naming (differs by country — important)
 
-- **미국 훈련 선수** (`country: USA`): USA Swimming 시즌은 9/1 ~ 8/31.
-  폴더명은 `2025-2026` 형식. 예: 2026년 7월 훈련 → `2025-2026` 시즌.
-- **한국 훈련 선수** (`country: KOR`): 연도 단위. 폴더명은 `2026` 형식.
+- **USA-based athlete** (`country: USA`): USA Swimming season runs 9/1–8/31.
+  Folder name is `2025-2026` style. Example: training in July 2026 → season `2025-2026`.
+- **Korea-based athlete** (`country: KOR`): calendar year. Folder name is `2026` style.
 
-새 시즌 폴더가 필요할 때 이 규칙으로 계산한다. 주 번호는 ISO 8601 (`2026-W31`, 월요일 시작).
+Compute new season folders with this rule. Week numbers are ISO 8601 (`2026-W31`, Monday start).
 
-### profile.md 형식
+### profile.md format
 
 ```markdown
 ---
-name: 김서연
-slug: seoyeon-kim
+name: Jaei Kim
+slug: jaei-kim
 country: USA          # USA | KOR
-birth_year: 2011
+birth_year: 2013
+gender: M             # M | F
 registered: 2026-07-28
 ---
 
 ## Personal Bests
 
-| 종목 | 코스 | 기록 | 날짜 | 대회 |
-|------|------|------|------|------|
-| 100 Free | SCY | 55.20 | 2026-03-14 | Spring JO |
+| Event | Course | Time | Date | Meet |
+|-------|--------|------|------|------|
+| 100 Free | SCY | 58.90 | 2026-03-14 | Spring JO |
 ```
 
-- 코스: `SCY`(25yd) / `SCM`(25m) / `LCM`(50m). 미국 선수는 보통 SCY+LCM, 한국 선수는 SCM+LCM.
-- 기록 표기: `분:초.백분초` 또는 `초.백분초` (예: `1:02.45`, `55.20`).
-- PB 갱신 시 이 테이블 행을 수정하고, 이전 기록은 yearbook `records/`에 남긴다.
+- Course: `SCY` (25yd) / `SCM` (25m) / `LCM` (50m). USA athletes usually SCY+LCM, Korean athletes SCM+LCM.
+- Time format: `m:ss.hh` or `ss.hh` (e.g. `1:02.45`, `55.20`).
+- When a PB improves, edit the table row and keep the story of the old record in `yearbook/records/`.
 
-### 훈련 강도(pace) 산정 원칙 — PB 기반 목표 초
+### Pace targets — every main set gets PB-based target times
 
-주간 계획의 모든 메인 세트는 "그냥 4세트"가 아니라 **현재 PB 기준 목표 초**를 함께 적는다.
-스킬 `plan-week`에 상세 가이드가 있다. 요약:
+Weekly plans never say just "4 x 100 Free"; each main set carries **target times computed from the
+athlete's current PB**. Details live in the `plan-week` skill. Summary:
 
-| 존 | 목적 | 100m/yd 목표 초 (PB100 기준) |
-|----|------|------------------------------|
-| EN1 (유산소) | 장거리 체력 | PB + 12~15초 |
-| EN2 (역치) | 지구력 향상 | PB + 7~10초 |
-| EN3 (VO2max) | 레이스 지구력 | PB + 4~6초 |
-| SP (스프린트) | 스피드 | 25/50 구간, PB 페이스 ± 1초 |
+| Zone | Purpose | Target per 100 (from PB100) |
+|------|---------|------------------------------|
+| EN1 (aerobic) | distance endurance base | PB + 12–15s |
+| EN2 (threshold) | sustained endurance | PB + 7–10s |
+| EN3 (VO2max) | race endurance | PB + 4–6s |
+| SP (sprint) | speed, 25/50 reps | PB pace ± 1s |
 
-## 웹 서비스 (정적 사이트, GitHub Pages 배포)
+## Web site build & deploy
 
 ```bash
-cd web && node build.js        # data/ 를 읽어 dist/ 에 정적 HTML 생성
-cd dist && python3 -m http.server 3111   # 로컬 미리보기
+node web/build.js                        # reads data/, writes static HTML to docs/
+cd docs && python3 -m http.server 3111   # local preview
 ```
 
-- 빌더는 의존성 없는 순수 Node 스크립트 (`web/build.js`). md frontmatter/테이블을 직접 파싱한다.
-- `main` 브랜치 push 시 GitHub Actions(`.github/workflows/deploy.yml`)가 빌드 → GitHub Pages 배포.
-  데이터(md/사진)를 수정하고 push만 하면 사이트가 갱신된다.
-- 링크는 모두 상대 경로로 생성한다 (Pages가 `/<repo>/` 하위 경로에 서빙되므로 절대 경로 금지).
-- Node는 nvm으로 설치됨: `export PATH="$HOME/.nvm/versions/node/v24.18.0/bin:$PATH"`
+- Builder is a dependency-free Node script (`web/build.js`); it parses md frontmatter/tables itself.
+- **Deploy**: GitHub Pages serves the `main` branch `/docs` folder. On push, the GitHub Actions
+  workflow (`.github/workflows/deploy.yml`) rebuilds `docs/` and commits it back to `main`
+  (guarded against retrigger loops). Contributors may also run the build locally and commit `docs/`.
+- All generated links must be RELATIVE (Pages serves under `/<repo>/`; absolute paths break).
+- Node is installed via nvm: `export PATH="$HOME/.nvm/versions/node/v24.18.0/bin:$PATH"`
 
-## 작성 원칙
+## Writing principles
 
-- 모든 사용자 대면 텍스트는 한국어 (수영 용어는 관례상 영어 병기 허용: Free, IM, EN2 등).
-- 스킬은 선수와 **주고받는 대화**로 진행한다. 한 번에 다 묻지 말고, 답을 듣고 다음 질문으로.
-- 피드백은 격려 우선 — 셀프 코칭 습관을 만드는 것이 목표이므로 잘한 점을 먼저, 교정은 구체적으로.
+- Default language: English. Swim jargon stays standard (Free, IM, EN2, taper...).
+- The skills are used by kids (11–13). Keep questions short, friendly, one at a time —
+  a back-and-forth conversation, not a form to fill.
+- Feedback is encouragement-first — the goal is building a self-coaching habit, so lead with
+  what went well (with the actual numbers), then give at most 1–2 specific corrections.
+- Any sign of pain/injury in a log must be flagged and escalated to coach/parents first.

@@ -1,14 +1,15 @@
 #!/usr/bin/env node
-// tutor.training 정적 사이트 빌더
-// data/athletes/**를 읽어 dist/에 HTML 생성. 의존성 없음, 링크는 전부 상대 경로.
+// tutor.training static site builder
+// Reads data/athletes/** and writes HTML to docs/ (served by GitHub Pages from main).
+// No dependencies; all links are relative. UI language: English (Korean may layer on later).
 const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
 const DATA = path.join(ROOT, 'data', 'athletes');
-const DIST = path.join(ROOT, 'dist');
+const DIST = path.join(ROOT, 'docs');
 
-// ---------- md 파싱 ----------
+// ---------- md parsing ----------
 
 function parseFrontmatter(raw) {
   const m = raw.match(/^---\n([\s\S]*?)\n---\n?/);
@@ -31,7 +32,7 @@ function inline(s) {
     .replace(/`(.+?)`/g, '<code>$1</code>');
 }
 
-// 최소 마크다운 렌더러: 헤더, 표, 리스트(체크박스 포함), 문단
+// Minimal markdown renderer: headers, tables, lists (with checkboxes), paragraphs
 function mdToHtml(md) {
   const lines = md.split('\n');
   const out = [];
@@ -74,7 +75,7 @@ function readMd(file) {
   return parseFrontmatter(fs.readFileSync(file, 'utf8'));
 }
 
-// ---------- 데이터 로드 ----------
+// ---------- data loading ----------
 
 function listDir(dir, filter) {
   if (!fs.existsSync(dir)) return [];
@@ -98,7 +99,7 @@ function loadAthletes() {
         photos: listDir(path.join(sdir, 'yearbook', 'photos')),
         dir: sdir,
       };
-    }).reverse(); // 최신 시즌 먼저
+    }).reverse(); // newest season first
     return { slug, profile, seasons };
   });
 }
@@ -107,7 +108,7 @@ function loadAthletes() {
 
 const CSS = `
 :root{--navy:#0e3a5c;--blue:#1e7fc2;--sky:#e8f3fb;--ink:#1c2b36;--muted:#5a7184;--card:#fff;--line:#d7e5ef;--gold:#f5c542}
-*{box-sizing:border-box}body{margin:0;font-family:'Apple SD Gothic Neo','Noto Sans KR',sans-serif;background:var(--sky);color:var(--ink);line-height:1.65}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,'Segoe UI','Noto Sans KR',sans-serif;background:var(--sky);color:var(--ink);line-height:1.65}
 header{background:var(--navy);color:#fff;padding:14px 20px;display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}
 header a{color:#fff;text-decoration:none;font-weight:700}header .sub{color:#9fc3de;font-size:.85rem}
 main{max-width:960px;margin:0 auto;padding:24px 16px 64px}
@@ -139,12 +140,12 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:24px}
 
 function page({ title, crumb, body, depth }) {
   const home = '../'.repeat(depth) || './';
-  return `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)} · tutor.training</title><style>${CSS}</style></head><body>
-<header><a href="${home}index.html">🏊 tutor.training</a><span class="sub">스스로 계획하고 기록하는 수영 선수</span></header>
+<header><a href="${home}index.html">🏊 tutor.training</a><span class="sub">swimmers who plan and log for themselves</span></header>
 <main>${crumb ? `<div class="crumb">${crumb}</div>` : ''}${body}</main>
-<footer>선수 · 부모 · 코치가 함께 만드는 성장 기록</footer></body></html>`;
+<footer>A growth record built by athletes, parents, and coaches together</footer></body></html>`;
 }
 
 function write(rel, html) {
@@ -153,16 +154,17 @@ function write(rel, html) {
   fs.writeFileSync(file, html);
 }
 
-// ---------- 페이지 생성 ----------
+// ---------- page generation ----------
 
 function seasonLabel(a, s) {
-  return a.profile.meta.country === 'USA' ? `${s.season} 시즌 (USA)` : `${s.season} 시즌 (KOR)`;
+  return `${s.season} season (${a.profile.meta.country})`;
 }
 
 function currentPhaseName(plan) {
   if (!plan) return null;
-  const m = plan.body.match(/^###\s+(.+?)\s*[—-]\s*\*\*진행 중\*\*/m) || plan.body.match(/^###\s+(.+진행 중.*)$/m);
-  return m ? m[1].replace(/\*\*/g, '').trim() : null;
+  // A phase heading marked "**In progress**" (or Korean "진행 중") is the current one.
+  const m = plan.body.match(/^###\s+(.+?)\s*[—-]\s*\*\*(?:In progress|진행 중)\*\*/mi);
+  return m ? m[1].replace(/\*\*/g, '').replace(/^\d+\.\s*/, '').trim() : null;
 }
 
 function buildIndex(athletes) {
@@ -172,14 +174,14 @@ function buildIndex(athletes) {
     return `<div class="card">
       <h3><a href="athletes/${a.slug}/index.html">${esc(a.profile.meta.name)}</a>
         <span class="badge">${a.profile.meta.country}</span></h3>
-      <p class="muted">${s ? seasonLabel(a, s) : '시즌 없음'}${phase ? ` · ${esc(phase)}` : ''}<br>
+      <p class="muted">${s ? seasonLabel(a, s) : 'no season yet'}${phase ? ` · ${esc(phase)}` : ''}<br>
       ${s && s.plan ? '🎯 ' + esc(s.plan.meta.goal || '') : ''}</p>
-      <p class="muted">주간 계획 ${s ? s.weeks.length : 0} · 일지 ${s ? s.logs.length : 0} · 피드백 ${s ? s.feedback.length : 0}</p>
+      <p class="muted">${s ? s.weeks.length : 0} weekly plans · ${s ? s.logs.length : 0} logs · ${s ? s.feedback.length : 0} feedback</p>
     </div>`;
   }).join('');
   write('index.html', page({
-    title: '선수 목록', depth: 0,
-    body: `<h1>선수</h1><div class="grid">${cards}</div>`,
+    title: 'Athletes', depth: 0,
+    body: `<h1>Athletes</h1><div class="grid">${cards}</div>`,
   }));
 }
 
@@ -196,40 +198,40 @@ function buildAthlete(a) {
         }).join('') + '</ul>'
       : '';
     const done = s.logs.filter(l => l.meta.completed === 'true').length;
-    return `<h2>${seasonLabel(a, s)}${idx === 0 ? '<span class="badge gold">현재</span>' : ''}</h2>
+    return `<h2>${seasonLabel(a, s)}${idx === 0 ? '<span class="badge gold">current</span>' : ''}</h2>
       ${goal ? `<p>🎯 <strong>${esc(goal)}</strong>${phase ? ` <span class="badge">${esc(phase)}</span>` : ''}</p>` : ''}
       <div class="stat-row">
-        <div class="stat"><b>${s.weeks.length}</b><span>주간 계획</span></div>
-        <div class="stat"><b>${s.logs.length}</b><span>훈련 일지</span></div>
-        <div class="stat"><b>${s.logs.length ? Math.round(done / s.logs.length * 100) + '%' : '–'}</b><span>계획 완주율</span></div>
-        <div class="stat"><b>${s.records.length}</b><span>yearbook 기록</span></div>
+        <div class="stat"><b>${s.weeks.length}</b><span>weekly plans</span></div>
+        <div class="stat"><b>${s.logs.length}</b><span>training logs</span></div>
+        <div class="stat"><b>${s.logs.length ? Math.round(done / s.logs.length * 100) + '%' : '–'}</b><span>plan completion</span></div>
+        <div class="stat"><b>${s.records.length}</b><span>yearbook records</span></div>
       </div>
       <div class="card">
-        ${s.plan ? `<h3><a href="seasons/${s.season}/season-plan.html">연간 계획 (수영 + Dryland)</a></h3>` : ''}
-        ${links(s.weeks, 'weeks', '주간 훈련 계획')}
-        ${links(s.logs, 'logs', '훈련 일지')}
-        ${links(s.feedback, 'feedback', '코치 피드백')}
-        <h3><a href="seasons/${s.season}/yearbook.html">📖 Yearbook — 한 해의 성장 앨범</a></h3>
+        ${s.plan ? `<h3><a href="seasons/${s.season}/season-plan.html">Season plan (swim + dryland)</a></h3>` : ''}
+        ${links(s.weeks, 'weeks', 'Weekly training plans')}
+        ${links(s.logs, 'logs', 'Training logs')}
+        ${links(s.feedback, 'feedback', 'Coach feedback')}
+        <h3><a href="seasons/${s.season}/yearbook.html">📖 Yearbook — the story of the year</a></h3>
       </div>`;
   }).join('');
 
   const pbTable = mdToHtml(a.profile.body);
   write(`athletes/${a.slug}/index.html`, page({
     title: a.profile.meta.name, depth,
-    crumb: `<a href="../../index.html">선수 목록</a> / ${esc(a.profile.meta.name)}`,
+    crumb: `<a href="../../index.html">Athletes</a> / ${esc(a.profile.meta.name)}`,
     body: `<h1>${esc(a.profile.meta.name)} <span class="badge">${a.profile.meta.country}</span></h1>
-      <p class="muted">${a.profile.meta.birth_year}년생 · 등록 ${a.profile.meta.registered}</p>
+      <p class="muted">born ${a.profile.meta.birth_year} · registered ${a.profile.meta.registered}</p>
       ${pbTable}${sections}`,
   }));
 
   for (const s of a.seasons) {
     const base = `athletes/${a.slug}/seasons/${s.season}`;
-    const crumbBase = (d) => `<a href="${'../'.repeat(d)}index.html">선수 목록</a> / <a href="${'../'.repeat(d - 2)}index.html">${esc(a.profile.meta.name)}</a>`;
+    const crumbBase = (d) => `<a href="${'../'.repeat(d)}index.html">Athletes</a> / <a href="${'../'.repeat(d - 2)}index.html">${esc(a.profile.meta.name)}</a>`;
     if (s.plan) {
       write(`${base}/season-plan.html`, page({
-        title: `${a.profile.meta.name} 연간 계획`, depth: 4,
-        crumb: crumbBase(4) + ' / 연간 계획',
-        body: `<h1>연간 계획 — ${seasonLabel(a, s)}</h1>${mdToHtml(s.plan.body)}`,
+        title: `${a.profile.meta.name} season plan`, depth: 4,
+        crumb: crumbBase(4) + ' / Season plan',
+        body: `<h1>Season plan — ${seasonLabel(a, s)}</h1>${mdToHtml(s.plan.body)}`,
       }));
     }
     const renderDocs = (items, sub, titlePrefix) => {
@@ -243,15 +245,15 @@ function buildAthlete(a) {
         }));
       }
     };
-    renderDocs(s.weeks, 'weeks', '주간 계획');
-    renderDocs(s.logs, 'logs', '훈련 일지');
-    renderDocs(s.feedback, 'feedback', '코치 피드백');
+    renderDocs(s.weeks, 'weeks', 'Weekly plan');
+    renderDocs(s.logs, 'logs', 'Training log');
+    renderDocs(s.feedback, 'feedback', 'Coach feedback');
     buildYearbook(a, s, base);
   }
 }
 
 function buildYearbook(a, s, base) {
-  // 사진 복사
+  // copy photos
   for (const ph of s.photos) {
     const src = path.join(s.dir, 'yearbook', 'photos', ph);
     const dst = path.join(DIST, base, 'photos', ph);
@@ -266,11 +268,11 @@ function buildYearbook(a, s, base) {
   }));
   const slidesJson = JSON.stringify(slides);
   const body = `<h1>📖 Yearbook — ${esc(a.profile.meta.name)} · ${seasonLabel(a, s)}</h1>
-  <p class="muted">한 해의 대회 기록과 순간들. ▶ 재생을 누르면 앨범이 자동으로 넘어갑니다.
-  사진은 <code>yearbook/photos/</code>에, 기록은 <code>yearbook/records/*.md</code>에 추가하면 됩니다.</p>
-  ${slides.length === 0 ? '<div class="card">아직 기록이 없습니다. 첫 대회의 순간을 남겨보세요!</div>' : `
+  <p class="muted">Meet results and moments of the year. Press ▶ Play and the album turns its own pages.
+  Parents: drop photos into <code>yearbook/photos/</code> and stories into <code>yearbook/records/*.md</code>.</p>
+  ${slides.length === 0 ? '<div class="card">No records yet. Save the moment from your first meet!</div>' : `
   <div class="yb-controls">
-    <button id="prev">◀</button><button id="play">▶ 재생</button><button id="next">▶</button>
+    <button id="prev">◀</button><button id="play">▶ Play</button><button id="next">▶</button>
     <span class="muted" id="pos"></span>
   </div>
   <div class="yb-stage"><img id="yb-img" alt=""></div>
@@ -286,21 +288,22 @@ function buildYearbook(a, s, base) {
   document.getElementById('prev').onclick=()=>show(i-1);
   document.getElementById('next').onclick=()=>show(i+1);
   document.getElementById('play').onclick=function(){
-    if(timer){clearInterval(timer);timer=null;this.textContent='▶ 재생';}
-    else{timer=setInterval(()=>show(i+1),5000);this.textContent='⏸ 정지';show(i+1);}};
+    if(timer){clearInterval(timer);timer=null;this.textContent='▶ Play';}
+    else{timer=setInterval(()=>show(i+1),5000);this.textContent='⏸ Pause';show(i+1);}};
   show(0);
   </script>`}`;
   write(`${base}/yearbook.html`, page({
     title: `Yearbook ${s.season}`, depth: 4,
-    crumb: `<a href="../../../../index.html">선수 목록</a> / <a href="../../index.html">${esc(a.profile.meta.name)}</a> / Yearbook`,
+    crumb: `<a href="../../../../index.html">Athletes</a> / <a href="../../index.html">${esc(a.profile.meta.name)}</a> / Yearbook`,
     body,
   }));
 }
 
-// ---------- 실행 ----------
+// ---------- run ----------
 
 fs.rmSync(DIST, { recursive: true, force: true });
 const athletes = loadAthletes();
 buildIndex(athletes);
 athletes.forEach(buildAthlete);
-console.log(`✅ ${athletes.length}명 선수, dist/ 생성 완료`);
+fs.writeFileSync(path.join(DIST, '.nojekyll'), '');
+console.log(`✅ built docs/ for ${athletes.length} athlete(s)`);

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <rect width="800" height="500" fill="#1a2f4a"/>
+  <rect y="310" width="800" height="190" fill="#12689b"/>
+  <path d="M0 310 Q100 290 200 310 T400 310 T600 310 T800 310 V500 H0 Z" fill="#2aa3d8" opacity="0.6"/>
+  <rect x="300" y="100" width="200" height="90" rx="8" fill="#0a0a0a"/>
+  <text x="400" y="158" text-anchor="middle" font-family="monospace" font-size="34" fill="#ffd23f">31.85</text>
+  <text x="400" y="430" text-anchor="middle" font-family="sans-serif" font-size="28" fill="#fff">Spring Splash 2026 — 50 Free PB!</text>
+  <text x="400" y="470" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#bfe0f2">(placeholder — parent photo goes here)</text>
+</svg>
