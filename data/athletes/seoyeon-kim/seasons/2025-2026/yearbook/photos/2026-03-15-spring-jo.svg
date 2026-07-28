@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <rect width="800" height="500" fill="#0e3a5c"/>
+  <rect y="300" width="800" height="200" fill="#1565a0"/>
+  <path d="M0 300 Q100 280 200 300 T400 300 T600 300 T800 300 V500 H0 Z" fill="#1e7fc2" opacity="0.6"/>
+  <circle cx="400" cy="180" r="60" fill="#f5c542" opacity="0.9"/>
+  <text x="400" y="420" text-anchor="middle" font-family="sans-serif" font-size="28" fill="#fff">Spring JO 2026 — 55.20 PB 🏊</text>
+  <text x="400" y="460" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#cde4f5">(부모 업로드 사진 자리 — 예시 이미지)</text>
+</svg>

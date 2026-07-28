@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <rect width="800" height="500" fill="#123047"/>
+  <rect y="320" width="800" height="180" fill="#0f4c75"/>
+  <path d="M0 320 Q100 300 200 320 T400 320 T600 320 T800 320 V500 H0 Z" fill="#3282b8" opacity="0.6"/>
+  <polygon points="400,120 415,165 462,165 424,193 438,238 400,210 362,238 376,193 338,165 385,165" fill="#e8f1f8"/>
+  <text x="400" y="430" text-anchor="middle" font-family="sans-serif" font-size="28" fill="#fff">Winter Age Group 2025 — 스타트 순간</text>
+  <text x="400" y="470" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#bfd7ea">(부모 업로드 사진 자리 — 예시 이미지)</text>
+</svg>
