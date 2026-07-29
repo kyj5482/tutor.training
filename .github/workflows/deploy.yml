@@ -24,6 +24,12 @@ jobs:
           node-version: 22
       - name: Build static site into docs/
         run: node web/build.js
+      # Broken output must not reach Pages. render-check draws every chart spec at
+      # 320/640/1040px; link-check fails on absolute or dangling links.
+      - name: Check charts render
+        run: node web/test/render-check.js
+      - name: Check links
+        run: node web/test/link-check.js
       - name: Commit docs/ back to main
         run: |
           git config user.name "github-actions[bot]"

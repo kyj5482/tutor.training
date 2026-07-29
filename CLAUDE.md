@@ -84,14 +84,40 @@ athlete's current PB**. Details live in the `plan-week` skill. Summary:
 
 ```bash
 node web/build.js                        # reads data/, writes static HTML to docs/
+TT_TODAY=2026-07-29 node web/build.js    # pin "today" — makes a build reproducible
+node web/test/render-check.js            # every chart draws marks at 320/640/1040px
+node web/test/link-check.js              # every link is relative and resolves
 cd docs && python3 -m http.server 3111   # local preview
 ```
 
-- Builder is a dependency-free Node script (`web/build.js`); it parses md frontmatter/tables itself.
+- Builder is a dependency-free Node script; it parses md frontmatter/tables itself. Modules:
+
+  | File | Responsibility |
+  |------|----------------|
+  | `web/build.js` | page assembly — 5 tabs per athlete (Today / Calendar / Progress / Season plan / Yearbook) + a page per source document |
+  | `web/lib/dates.js` | UTC-only date math (ISO weeks, season folders, swim time parse/format) |
+  | `web/lib/md.js` | frontmatter, inline markdown, tables, escaping |
+  | `web/lib/metrics.js` | the KPI engine — timeline, aggregates, comparisons, streaks, retrospective prompts |
+  | `web/lib/theme.js` | CSS custom properties + all app CSS; light/dark |
+  | `web/lib/chart-runtime.js` | client-side SVG chart drawing (inlined into every page) |
+  | `web/lib/components.js` | chart figures, KPI tiles, calendar grids, day detail |
+
+- **Charts**: the runtime measures real container width and draws at device pixels — never a
+  `viewBox`-scaled SVG, which would shrink 11px labels to 5px on a phone. Every chart ships a
+  server-rendered `<table>` twin, so no value is hover-only. Palette in `theme.js` was produced by
+  the `dataviz` skill's validator — **do not restep the series hues by eye or add a 7th; re-run it.**
+- **KPI honesty rules** (documented at the top of `metrics.js`, and they matter more than the
+  numbers looking good): nothing is estimated for a day with no log; `completed: partial` marks the
+  day `approx` and the UI prefixes `~` rather than inventing a discount; week-over-week compares
+  this week *to date* against last week *up to the same weekday*; a delta with no real previous
+  value is replaced by prose, never rendered as "↓100%".
+- Both tests run in CI before `docs/` is committed. **Run them after any web change** — they are the
+  only automated check (no headless browser is available in this environment).
 - **Deploy**: GitHub Pages serves the `main` branch `/docs` folder. On push, the GitHub Actions
   workflow (`.github/workflows/deploy.yml`) rebuilds `docs/` and commits it back to `main`
   (guarded against retrigger loops). Contributors may also run the build locally and commit `docs/`.
 - All generated links must be RELATIVE (Pages serves under `/<repo>/`; absolute paths break).
+  Every path in `build.js` derives from one `depth` value via `shell(depth)` — don't hand-count `../`.
 - Node is installed via nvm: `export PATH="$HOME/.nvm/versions/node/v24.18.0/bin:$PATH"`
 
 ## Writing principles

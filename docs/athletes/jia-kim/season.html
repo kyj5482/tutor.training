@@ -1,0 +1,768 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Jia Kim — season plan · tutor.training</title>
+<script>
+(function(){try{var t=localStorage.getItem('tt-theme');
+if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
+</script>
+<style>
+:root{
+  color-scheme:light;
+  --surface-1:#ffffff;
+  --surface-2:#f4f7fa;
+  --page:#eef3f8;
+  --text-primary:#0b1620;
+  --text-secondary:#4c5b68;
+  --text-muted:#6f7f8d;
+  --grid:#e4eaf0;
+  --axis:#c3ccd5;
+  --border:rgba(11,22,32,.10);
+  --shadow:0 1px 2px rgba(11,22,32,.06),0 8px 24px rgba(11,22,32,.05);
+
+  --brand:#0e3a5c;
+  --brand-ink:#ffffff;
+  --accent:#2a78d6;
+
+  --series-1:#2a78d6;
+  --series-2:#eb6834;
+  --series-3:#1baf7a;
+  --series-4:#eda100;
+  --series-5:#e87ba4;
+  --series-6:#008300;
+  --deemph:#c3ccd5;
+
+  --seq-100:#cde2fb;
+  --seq-250:#86b6ef;
+  --seq-350:#5598e7;
+  --seq-450:#2a78d6;
+  --seq-600:#184f95;
+
+  --good:#0ca30c;
+  --good-text:#006300;
+  --warning:#fab219;
+  --serious:#ec835a;
+  --critical:#d03b3b;
+  --critical-text:#a92e2e;
+}
+@media (prefers-color-scheme:dark){
+  :root:where(:not([data-theme="light"])){
+    color-scheme:dark;
+    --surface-1:#14181d;
+    --surface-2:#1b2127;
+    --page:#0d1013;
+    --text-primary:#ffffff;
+    --text-secondary:#b6c2cd;
+    --text-muted:#8b98a5;
+    --grid:#242b33;
+    --axis:#333c45;
+    --border:rgba(255,255,255,.12);
+    --shadow:0 1px 2px rgba(0,0,0,.5),0 8px 24px rgba(0,0,0,.35);
+    --brand:#0b2233;
+    --brand-ink:#e8f2fa;
+    --accent:#3987e5;
+    --series-1:#3987e5;--series-2:#d95926;--series-3:#199e70;
+    --series-4:#c98500;--series-5:#d55181;--series-6:#008300;
+    --deemph:#3f4a55;
+    --seq-100:#184f95;--seq-250:#256abf;--seq-350:#3987e5;--seq-450:#5598e7;--seq-600:#9ec5f4;
+    --good-text:#0ca30c;--critical-text:#e66767;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --surface-1:#14181d;--surface-2:#1b2127;--page:#0d1013;
+  --text-primary:#ffffff;--text-secondary:#b6c2cd;--text-muted:#8b98a5;
+  --grid:#242b33;--axis:#333c45;--border:rgba(255,255,255,.12);
+  --shadow:0 1px 2px rgba(0,0,0,.5),0 8px 24px rgba(0,0,0,.35);
+  --brand:#0b2233;--brand-ink:#e8f2fa;--accent:#3987e5;
+  --series-1:#3987e5;--series-2:#d95926;--series-3:#199e70;
+  --series-4:#c98500;--series-5:#d55181;--series-6:#008300;
+  --deemph:#3f4a55;
+  --seq-100:#184f95;--seq-250:#256abf;--seq-350:#3987e5;--seq-450:#5598e7;--seq-600:#9ec5f4;
+  --good-text:#0ca30c;--critical-text:#e66767;
+}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--page);color:var(--text-primary);
+  font-family:system-ui,-apple-system,"Segoe UI","Noto Sans KR",sans-serif;
+  line-height:1.6;font-size:16px;
+}
+a{color:var(--accent)}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- app shell ---------- */
+.topbar{
+  position:sticky;top:0;z-index:30;background:var(--brand);color:var(--brand-ink);
+  display:flex;align-items:center;gap:16px;padding:10px 18px;
+}
+.topbar .brand{color:var(--brand-ink);text-decoration:none;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+.topbar .who{font-size:.85rem;opacity:.8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.topbar .spacer{flex:1}
+.icon-btn{
+  background:rgba(255,255,255,.12);color:var(--brand-ink);border:0;border-radius:9px;
+  min-width:38px;min-height:38px;padding:0 10px;font-size:1rem;cursor:pointer;line-height:1;
+}
+.icon-btn:hover{background:rgba(255,255,255,.22)}
+
+.tabs{
+  display:flex;gap:2px;overflow-x:auto;background:var(--surface-1);
+  border-bottom:1px solid var(--border);padding:0 12px;position:sticky;top:58px;z-index:20;
+  scrollbar-width:none;
+}
+.tabs::-webkit-scrollbar{display:none}
+.tabs a{
+  padding:12px 14px;text-decoration:none;color:var(--text-secondary);font-size:.92rem;
+  font-weight:600;white-space:nowrap;border-bottom:2px solid transparent;
+}
+.tabs a:hover{color:var(--text-primary)}
+.tabs a[aria-current="page"]{color:var(--accent);border-bottom-color:var(--accent)}
+
+main{max-width:1080px;margin:0 auto;padding:20px 16px 72px}
+h1{font-size:1.45rem;letter-spacing:-.02em;margin:.2em 0 .1em}
+h2{font-size:1.1rem;letter-spacing:-.01em;margin:2em 0 .6em}
+h3{font-size:1rem;margin:1.4em 0 .4em}
+.sub{color:var(--text-secondary);font-size:.9rem;margin:.2em 0 1.2em}
+.crumb{font-size:.82rem;color:var(--text-muted);margin-bottom:10px}
+.crumb a{color:var(--text-muted)}
+
+.card{
+  background:var(--surface-1);border:1px solid var(--border);border-radius:14px;
+  padding:18px 20px;margin:14px 0;box-shadow:var(--shadow);
+}
+.card>h2:first-child,.card>h3:first-child{margin-top:0}
+.card-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:2px}
+.card-head h3{margin:0}
+.card-note{color:var(--text-muted);font-size:.82rem;margin:.2em 0 0}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.cols{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:820px){.cols.two{grid-template-columns:1fr 1fr}}
+
+.badge{
+  display:inline-block;border-radius:99px;padding:1px 10px;font-size:.75rem;font-weight:700;
+  background:var(--surface-2);color:var(--text-secondary);border:1px solid var(--border);
+  vertical-align:middle;
+}
+.badge.accent{background:var(--accent);color:#fff;border-color:transparent}
+.badge.good{color:var(--good-text);border-color:currentColor;background:transparent}
+.badge.warn{color:var(--text-primary);border-color:var(--warning);background:transparent}
+.badge.crit{color:var(--critical-text);border-color:currentColor;background:transparent}
+.muted{color:var(--text-muted);font-size:.86rem}
+
+/* ---------- tables ---------- */
+.table-wrap{overflow-x:auto;margin:10px 0}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{border-bottom:1px solid var(--grid);padding:7px 10px;text-align:left;vertical-align:top}
+th{color:var(--text-secondary);font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;font-weight:700}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tbody tr:hover{background:var(--surface-2)}
+
+/* ---------- KPI tiles ---------- */
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:12px;margin:14px 0}
+.tile{
+  background:var(--surface-1);border:1px solid var(--border);border-radius:14px;
+  padding:14px 16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:2px;
+}
+.tile .label{font-size:.78rem;color:var(--text-secondary);font-weight:600}
+.tile .value{font-size:1.75rem;font-weight:650;letter-spacing:-.03em;line-height:1.15}
+.tile .value .unit{font-size:.9rem;font-weight:600;color:var(--text-secondary);letter-spacing:0}
+.tile .delta{font-size:.8rem;color:var(--text-secondary);font-variant-numeric:tabular-nums}
+.tile .delta.up{color:var(--good-text)}
+.tile .delta.down{color:var(--critical-text)}
+.tile .delta .arrow{font-weight:700}
+.tile .spark{margin-top:6px}
+.hero{
+  background:var(--surface-1);border:1px solid var(--border);border-radius:16px;
+  padding:20px 22px;box-shadow:var(--shadow);
+}
+.hero .figure{font-size:3rem;font-weight:650;letter-spacing:-.035em;line-height:1}
+.hero .figure .unit{font-size:1.1rem;font-weight:600;color:var(--text-secondary);letter-spacing:0}
+
+/* ---------- meter ---------- */
+.meter{display:block;width:100%;height:10px;border-radius:99px;background:var(--seq-100);overflow:hidden;margin:8px 0 4px}
+.meter>span{display:block;height:100%;border-radius:99px;background:var(--seq-450)}
+.meter.warn>span{background:var(--warning)}
+.meter.crit>span{background:var(--critical)}
+
+/* ---------- charts ---------- */
+figure.chart{margin:0}
+figure.chart figcaption{font-size:.82rem;color:var(--text-muted);margin-top:6px}
+svg.viz{display:block;width:100%;height:auto;overflow:visible}
+svg.viz text{font-family:inherit;fill:var(--text-secondary)}
+svg.viz .tick{font-size:11px;fill:var(--text-muted);font-variant-numeric:tabular-nums}
+svg.viz .axis{stroke:var(--axis);stroke-width:1}
+svg.viz .gridline{stroke:var(--grid);stroke-width:1}
+svg.viz .dlabel{font-size:11px;font-weight:700;fill:var(--text-primary);font-variant-numeric:tabular-nums}
+svg.viz .baseline-label{font-size:10px;fill:var(--text-muted)}
+svg.viz .hit{fill:transparent;cursor:pointer}
+svg.viz .mark{transition:opacity .12s}
+svg.viz .mark.dim{opacity:.35}
+svg.viz .crosshair{stroke:var(--axis);stroke-width:1;pointer-events:none;opacity:0}
+svg.viz .ring{stroke:var(--surface-1);stroke-width:2}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0 2px;font-size:.8rem;color:var(--text-secondary)}
+.legend .item{display:inline-flex;align-items:center;gap:6px}
+.legend .swatch{width:11px;height:11px;border-radius:3px;flex:none}
+.legend .stroke{width:14px;height:2px;border-radius:2px;flex:none}
+.chart-tip{
+  position:fixed;z-index:60;pointer-events:none;opacity:0;transform:translate(-50%,-100%);
+  background:var(--surface-1);color:var(--text-primary);border:1px solid var(--border);
+  border-radius:10px;padding:8px 10px;box-shadow:var(--shadow);font-size:.82rem;
+  min-width:120px;max-width:250px;transition:opacity .1s;
+}
+.chart-tip .tip-head{font-weight:700;font-size:.78rem;color:var(--text-secondary);margin-bottom:4px}
+.chart-tip .tip-row{display:flex;align-items:center;gap:7px;line-height:1.45}
+.chart-tip .tip-key{width:12px;height:2px;border-radius:2px;flex:none}
+.chart-tip .tip-val{font-weight:700;font-variant-numeric:tabular-nums}
+.chart-tip .tip-name{color:var(--text-secondary)}
+.table-toggle{
+  background:transparent;border:1px solid var(--border);color:var(--text-secondary);
+  border-radius:8px;padding:4px 10px;font-size:.78rem;font-weight:600;cursor:pointer;
+}
+.table-toggle:hover{color:var(--text-primary);background:var(--surface-2)}
+.chart-table[hidden]{display:none}
+
+/* ---------- calendar ---------- */
+.cal-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0}
+.seg{display:inline-flex;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:2px}
+.seg button{
+  background:transparent;border:0;border-radius:8px;padding:7px 14px;font-size:.85rem;
+  font-weight:600;color:var(--text-secondary);cursor:pointer;min-height:36px;
+}
+.seg button[aria-pressed="true"]{background:var(--surface-1);color:var(--text-primary);box-shadow:var(--shadow)}
+.cal-nav{display:inline-flex;gap:6px;align-items:center}
+.cal-nav button{
+  background:var(--surface-1);border:1px solid var(--border);color:var(--text-primary);
+  border-radius:9px;min-width:38px;min-height:38px;font-size:1rem;cursor:pointer;
+}
+.cal-nav button:hover{background:var(--surface-2)}
+.cal-title{font-weight:700;font-size:1rem;min-width:9.5em}
+
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal-dow{
+  font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);
+  font-weight:700;text-align:center;padding:2px 0;
+}
+.cal-cell{
+  position:relative;background:var(--surface-1);border:1px solid var(--border);border-radius:10px;
+  min-height:88px;padding:6px 7px;display:flex;flex-direction:column;gap:4px;
+  text-align:left;font:inherit;color:inherit;cursor:pointer;
+}
+.cal-cell:hover{background:var(--surface-2)}
+.cal-cell.out{opacity:.4}
+.cal-cell.rest{background:var(--surface-2);cursor:default}
+.cal-cell.today{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.cal-cell[aria-pressed="true"]{box-shadow:0 0 0 2px var(--accent) inset}
+.cal-cell .dnum{font-size:.78rem;font-weight:700;color:var(--text-secondary);font-variant-numeric:tabular-nums}
+.cal-cell.today .dnum{color:var(--accent)}
+.cal-chip{
+  display:block;font-size:.7rem;font-weight:700;border-radius:6px;padding:2px 5px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.cal-chip.swim{background:var(--seq-100);color:var(--text-primary)}
+.cal-chip.dry{background:var(--surface-2);color:var(--text-secondary);border:1px solid var(--border)}
+.cal-vol{margin-top:auto;font-size:.68rem;color:var(--text-muted);font-variant-numeric:tabular-nums}
+.cal-dots{display:flex;gap:3px;align-items:center}
+.dot{width:7px;height:7px;border-radius:99px;flex:none}
+.dot.done{background:var(--good)}
+.dot.partial{background:var(--warning)}
+.dot.missed{background:var(--critical)}
+.dot.planned{background:var(--deemph)}
+.dot.pain{background:var(--critical)}
+@media(max-width:640px){
+  .cal-cell{min-height:64px;padding:5px}
+  .cal-chip{font-size:.62rem}
+  .cal-vol{display:none}
+}
+
+/* week strip */
+.week-strip{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.week-strip .cal-cell{min-height:150px}
+@media(max-width:720px){.week-strip{grid-template-columns:repeat(2,1fr)}}
+
+/* day detail */
+.day-panel{scroll-margin-top:120px}
+.session{border-left:3px solid var(--seq-450);padding:2px 0 2px 12px;margin:12px 0}
+.session.dry{border-left-color:var(--deemph)}
+.session h4{margin:0 0 2px;font-size:.95rem}
+.session .set{margin:4px 0;font-size:.9rem}
+.session .set b{color:var(--text-primary)}
+.status-line{display:flex;align-items:center;gap:8px;font-size:.86rem;font-weight:600;margin:6px 0}
+.alert{
+  border:1px solid var(--critical);border-left-width:4px;border-radius:10px;
+  padding:12px 14px;margin:12px 0;background:var(--surface-1);
+}
+.alert .t{font-weight:700;color:var(--critical-text)}
+.reflect{list-style:none;padding:0;margin:8px 0 0}
+.reflect li{
+  position:relative;padding:10px 12px 10px 34px;margin:8px 0;background:var(--surface-2);
+  border-radius:10px;font-size:.9rem;
+}
+.reflect li::before{content:"?";position:absolute;left:12px;top:10px;font-weight:800;color:var(--accent)}
+.empty{color:var(--text-muted);font-size:.9rem;padding:8px 0}
+ul.tight{margin:6px 0;padding-left:1.2em}
+ul.tight li{margin:3px 0}
+footer{text-align:center;color:var(--text-muted);font-size:.78rem;padding:28px 16px}
+
+/* ---------- yearbook ---------- */
+.yb-stage{position:relative;background:#000;border-radius:12px;overflow:hidden;aspect-ratio:8/5}
+.yb-stage img{width:100%;height:100%;object-fit:contain}
+.yb-caption{background:var(--surface-1);border:1px solid var(--border);border-top:0;padding:14px 18px;border-radius:0 0 12px 12px}
+.yb-controls{display:flex;gap:8px;margin:14px 0;align-items:center}
+.yb-controls button{
+  background:var(--accent);color:#fff;border:0;border-radius:9px;padding:9px 18px;
+  font-size:.95rem;font-weight:600;cursor:pointer;min-height:40px;
+}
+.yb-controls button:hover{filter:brightness(.92)}
+
+@media print{
+  .topbar,.tabs,.cal-toolbar,.table-toggle,.chart-tip{display:none}
+  .card,.tile{box-shadow:none;break-inside:avoid}
+  .chart-table{display:block!important}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
+<header class="topbar">
+  <a class="brand" href="../../index.html">🏊 tutor.training</a>
+  <span class="who">Jia Kim</span>
+  <span class="spacer"></span>
+  <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch colour mode">☾</button>
+</header>
+<nav class="tabs" aria-label="Sections"><a href="index.html">Today</a><a href="calendar.html">Calendar</a><a href="progress.html">Progress</a><a href="season.html" aria-current="page">Season plan</a><a href="yearbook.html">Yearbook</a></nav>
+<main><h1>Season plan</h1>
+      <p class="sub">The year in phases, plus every plan, log, and piece of feedback.</p><h2>2025-2026 season <span class="badge accent">current</span></h2>
+      <p style="font-weight:600">🎯 Break 31 in the 50 Free SCY and learn to love the 100 <span class="badge">Summer peak (May–Aug 2026)</span></p>
+      <div class="kpi-row">
+        <div class="tile">
+    <span class="label">Distance logged</span>
+    <span class="value">800 m</span>
+    
+  </div>
+        <div class="tile">
+    <span class="label">Training days</span>
+    <span class="value">1</span>
+    
+  </div>
+        <div class="tile">
+    <span class="label">Plan adherence</span>
+    <span class="value">50%</span>
+    <span class="meter"><span style="width:50%"></span></span>
+  </div>
+        <div class="tile">
+    <span class="label">Reps on target</span>
+    <span class="value">67%</span>
+    <span class="delta muted">2 of 3</span>
+  </div>
+      </div>
+      <div class="card"><h3>Target Meets</h3>
+<div class="table-wrap"><table><thead><tr><th>Phase</th><th>Meet</th><th>When</th><th>Status</th></tr></thead><tbody><tr><td>Winter Age Group</td><td>Winter Age Group Championships</td><td>2025-12-11 – 12-14</td><td>Done — 50 Free SCY 33.10</td></tr><tr><td>Spring</td><td>Spring Splash Invitational</td><td>2026-04-18 – 04-19</td><td>Done — 50 Free SCY 31.85 PB</td></tr><tr><td>Summer</td><td>Summer Age Group Championships</td><td>2026-08-13 – 08-16</td><td><strong>16 days out — getting ready!</strong></td></tr></tbody></table></div>
+<h3>Phase Plan</h3>
+<p>Every phase combines swimming + dryland. At 11, the focus is technique and aerobic base —<br>sprint work stays short and fun.</p>
+<h4>1. Fall base (Sep–Nov 2025) — Done</h4>
+<ul><li>Swim: learn to hold good freestyle form when tired (EN1). Backstroke rotation drills.</li><li>Dryland: animal walks, core games, streamline holds (2x/week, 15 min).</li></ul>
+<h4>2. Winter Age Group prep (Nov–Dec 2025) — Done</h4>
+<ul><li>Swim: first race-pace 25s. Start and turn basics.</li><li>Dryland: jump rope, streamline jumps.</li></ul>
+<h4>3. Spring season (Jan–Apr 2026) — Done</h4>
+<ul><li>Swim: 50 Free speed with GOOD form — no wild arms. Big PB at Spring Splash.</li><li>Dryland: core + flexibility.</li></ul>
+<h4>4. Summer peak (May–Aug 2026) — <strong>In progress</strong></h4>
+<ul><li>Swim: LCM feel (long pool = pacing practice). Keep 50 speed, build toward a braver 100.</li><li>Dryland: light and fun — jump rope, core, stretching.</li><li>Goal: 50 Free LCM 34.xx and a happy 100 Free at the Summer meet.</li></ul></div>
+      <div class="card"><h3>Documents</h3>
+        <h4>Weekly plans</h4><ul class="tight"><li><a href="seasons/2025-2026/weeks/2026-W31.html">2026-W31</a> — <span class="muted">LCM pacing feel + keep 50 Free speed with good form</span></li></ul>
+        <h4>Training logs</h4><ul class="tight"><li><a href="seasons/2025-2026/logs/2026-07-27.html">2026-07-27</a> — <span class="muted">Swim 45 min (individual)</span></li></ul>
+        
+      </div></main>
+<footer>A growth record built by athletes, parents, and coaches together</footer>
+<script>
+(function(){
+  var btn=document.getElementById('theme-toggle');if(!btn)return;
+  function eff(){var a=document.documentElement.getAttribute('data-theme');
+    return a||(window.matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');}
+  function paint(){var d=eff()==='dark';btn.textContent=d?'☀':'☾';
+    btn.setAttribute('aria-label',d?'Switch to light mode':'Switch to dark mode');}
+  btn.addEventListener('click',function(){var next=eff()==='dark'?'light':'dark';
+    document.documentElement.setAttribute('data-theme',next);
+    try{localStorage.setItem('tt-theme',next);}catch(e){}
+    paint();window.dispatchEvent(new Event('tt-theme-change'));});
+  paint();
+})();
+</script>
+<script>
+(function(){
+var NS='http://www.w3.org/2000/svg';
+function el(n,a){var e=document.createElementNS(NS,n);if(a)for(var k in a){if(a[k]!=null)e.setAttribute(k,a[k]);}return e;}
+function tok(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim();}
+function slot(i){return tok('--series-'+((i-1)%6+1));}
+function seq(i){return tok('--seq-'+['100','250','350','450','600'][Math.max(0,Math.min(4,i))]);}
+
+/* ---------- formatting ---------- */
+function comma(n){return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,',');}
+function fmtTime(s){if(s==null||!isFinite(s))return '–';
+  var neg=s<0,v=Math.abs(s);if(v<60){var t=v.toFixed(2).replace(/\.00$/,'');return (neg?'-':'')+t;}
+  var m=Math.floor(v/60),r=v-m*60;return (neg?'-':'')+m+':'+(r<10?'0':'')+r.toFixed(2).replace(/\.00$/,'');}
+var FMT={
+  m:function(v){return v>=10000?(v/1000).toFixed(1)+' km':comma(v)+' m';},
+  mShort:function(v){return v>=10000?(v/1000).toFixed(0)+'k':comma(v);},
+  int:function(v){return comma(v);},
+  pct:function(v){return Math.round(v*100)+'%';},
+  cond:function(v){return (Math.round(v*10)/10)+'/5';},
+  time:fmtTime,
+  min:function(v){return comma(v)+' min';}
+};
+function fmt(name,v){return (FMT[name]||FMT.int)(v);}
+
+/* ---------- tooltip ---------- */
+var tip=null;
+function tipEl(){if(!tip){tip=document.createElement('div');tip.className='chart-tip';tip.setAttribute('role','status');document.body.appendChild(tip);}return tip;}
+function showTip(x,y,head,rows){
+  var t=tipEl();t.textContent='';
+  var h=document.createElement('div');h.className='tip-head';h.textContent=head;t.appendChild(h);
+  rows.forEach(function(r){
+    var row=document.createElement('div');row.className='tip-row';
+    if(r.color){var k=document.createElement('span');k.className='tip-key';k.style.background=r.color;row.appendChild(k);}
+    var v=document.createElement('span');v.className='tip-val';v.textContent=r.value;row.appendChild(v);
+    if(r.name){var n=document.createElement('span');n.className='tip-name';n.textContent=r.name;row.appendChild(n);}
+    t.appendChild(row);
+  });
+  var pad=10,w=t.offsetWidth||160;
+  t.style.left=Math.max(pad+w/2,Math.min(window.innerWidth-pad-w/2,x))+'px';
+  t.style.top=Math.max(y-10,54)+'px';
+  t.style.opacity='1';
+}
+function hideTip(){if(tip)tip.style.opacity='0';}
+window.addEventListener('scroll',hideTip,{passive:true});
+
+/* hit target: transparent rect that carries the tooltip, ≥24px where possible */
+function hit(g,x,y,w,h,head,rows,onHover){
+  var r=el('rect',{x:x,y:y,width:Math.max(w,1),height:Math.max(h,1),class:'hit',tabindex:'0','role':'img'});
+  var aria=head+': '+rows.map(function(o){return (o.name?o.name+' ':'')+o.value;}).join(', ');
+  r.setAttribute('aria-label',aria);
+  function on(ev){
+    var b=r.getBoundingClientRect();
+    showTip(ev.clientX||b.left+b.width/2,(ev.clientY!=null?ev.clientY:b.top),head,rows);
+    if(onHover)onHover(true);
+  }
+  function off(){hideTip();if(onHover)onHover(false);}
+  r.addEventListener('pointerenter',on);r.addEventListener('pointermove',on);
+  r.addEventListener('pointerleave',off);r.addEventListener('focus',on);r.addEventListener('blur',off);
+  g.appendChild(r);return r;
+}
+
+/* ---------- scales & ticks ---------- */
+function niceTicks(min,max,count){
+  if(max===min){max=min+1;}
+  var span=max-min,step=Math.pow(10,Math.floor(Math.log(span/count)/Math.LN10));
+  var err=span/count/step;
+  if(err>=7.5)step*=10;else if(err>=3)step*=5;else if(err>=1.5)step*=2;
+  var lo=Math.floor(min/step)*step,hi=Math.ceil(max/step)*step,out=[];
+  for(var v=lo;v<=hi+step/2;v+=step)out.push(Math.round(v*1e6)/1e6);
+  return out;
+}
+
+/* ---------- chart: grouped / single columns ---------- */
+function columns(svg,W,spec){
+  var pad={t:spec.series.length>1?8:18,r:8,b:34,l:44};
+  var H=spec.height||250,plotW=W-pad.l-pad.r,plotH=H-pad.t-pad.b;
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('width',W);svg.setAttribute('height',H);
+  var vals=[];spec.series.forEach(function(s){s.values.forEach(function(v){if(v!=null)vals.push(v);});});
+  if(spec.target!=null)vals.push(spec.target);
+  var ticks=niceTicks(0,Math.max.apply(null,vals.concat([0]))||1,4);
+  var maxY=ticks[ticks.length-1];
+  var y=function(v){return pad.t+plotH-(v/maxY)*plotH;};
+  var n=spec.x.length,band=plotW/n;
+  var ns=spec.series.length,gap=2;
+  var bw=Math.min(24,Math.max(6,(band*0.62-gap*(ns-1))/ns));
+  var g=el('g');svg.appendChild(g);
+
+  ticks.forEach(function(t){
+    g.appendChild(el('line',{x1:pad.l,x2:W-pad.r,y1:y(t),y2:y(t),class:t===0?'axis':'gridline'}));
+    var lb=el('text',{x:pad.l-7,y:y(t)+4,class:'tick','text-anchor':'end'});
+    lb.textContent=fmt(spec.tickFmt||spec.fmt,t);g.appendChild(lb);
+  });
+  if(spec.target!=null){
+    g.appendChild(el('line',{x1:pad.l,x2:W-pad.r,y1:y(spec.target),y2:y(spec.target),
+      stroke:tok('--axis'),'stroke-width':1}));
+    var tl=el('text',{x:W-pad.r,y:y(spec.target)-5,class:'baseline-label','text-anchor':'end'});
+    tl.textContent=spec.targetLabel||('target '+fmt(spec.fmt,spec.target));g.appendChild(tl);
+  }
+
+  spec.x.forEach(function(lab,i){
+    var cx=pad.l+band*i+band/2;
+    var groupW=bw*ns+gap*(ns-1),x0=cx-groupW/2;
+    spec.series.forEach(function(s,si){
+      var v=s.values[i];if(v==null)return;
+      var color=s.color||slot(s.slot||si+1);
+      var h=Math.max(0,(v/maxY)*plotH),bx=x0+si*(bw+gap);
+      if(h>0){
+        var r=Math.min(4,h);
+        // 4px rounded top, square at the baseline
+        var p='M'+bx+' '+(pad.t+plotH)+'V'+(y(v)+r)+'a'+r+' '+r+' 0 0 1 '+r+' '+(-r)+'h'+(bw-2*r)+
+              'a'+r+' '+r+' 0 0 1 '+r+' '+r+'V'+(pad.t+plotH)+'Z';
+        var mk=el('path',{d:p,fill:color,class:'mark'});
+        if(s.dim&&s.dim[i])mk.setAttribute('opacity','.45');
+        g.appendChild(mk);
+      }
+    });
+    var rows=spec.series.map(function(s,si){
+      return {color:s.color||slot(s.slot||si+1),name:s.name,
+        value:s.values[i]==null?'no log':fmt(s.fmt||spec.fmt,s.values[i])};
+    });
+    if(spec.extra&&spec.extra[i])rows=rows.concat(spec.extra[i]);
+    hit(g,pad.l+band*i,pad.t,band,plotH,spec.xFull?spec.xFull[i]:lab,rows);
+    var xl=el('text',{x:cx,y:H-14,class:'tick','text-anchor':'middle'});
+    xl.textContent=lab;g.appendChild(xl);
+    if(spec.x2&&spec.x2[i]){var x2=el('text',{x:cx,y:H-3,class:'tick','text-anchor':'middle'});
+      x2.textContent=spec.x2[i];x2.style.opacity='.8';g.appendChild(x2);}
+  });
+
+  // Direct-label the last (current) column of the lead series — selectively, never every point.
+  var lead=spec.series[0],li=lead.values.length-1;
+  while(li>=0&&lead.values[li]==null)li--;
+  if(li>=0&&lead.values[li]>0){
+    var cx=pad.l+band*li+band/2,gw=bw*ns+gap*(ns-1);
+    var lx=cx-gw/2+bw/2;
+    var t=el('text',{x:lx,y:y(lead.values[li])-7,class:'dlabel','text-anchor':'middle'});
+    t.textContent=fmt(spec.fmt,lead.values[li]);
+    if(lx<pad.l+16)t.setAttribute('text-anchor','start');
+    if(lx>W-pad.r-16)t.setAttribute('text-anchor','end');
+    g.appendChild(t);
+  }
+}
+
+/* Ink for a label set inside a colored fill — the one place text may sit on a
+   series color, so pick white or near-black by the fill's own luminance. */
+function inkOn(hex){
+  var m=/^#?([0-9a-f]{6})$/i.exec(String(hex).trim());
+  if(!m)return '#ffffff';
+  var n=parseInt(m[1],16),c=[(n>>16)&255,(n>>8)&255,n&255].map(function(v){
+    v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);});
+  var L=0.2126*c[0]+0.7152*c[1]+0.0722*c[2];
+  return L>0.42?'#0b1620':'#ffffff';
+}
+
+/* ---------- chart: horizontal stacked bars ---------- */
+function stack(svg,W,spec){
+  var totals=spec.rows.map(function(r){return r.segments.reduce(function(a,s){return a+s.value;},0);});
+  var max=Math.max.apply(null,totals.concat([1]));
+  var totalW=Math.max.apply(null,totals.map(function(t){return fmt(spec.fmt,t).length;}))*7+12;
+  var labW=Math.max.apply(null,spec.rows.map(function(r){return r.label.length;}))*6.6+14;
+  // Narrow viewports: the row label goes ABOVE its bar rather than being squeezed
+  // into a side gutter that would clip it.
+  var stacked=labW+totalW+90>W;
+  var rowH=stacked?42:30,gapY=stacked?8:10,padT=2;
+  var rows=spec.rows,H=padT+rows.length*(rowH+gapY);
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('width',W);svg.setAttribute('height',H);
+  var g=el('g');svg.appendChild(g);
+  // The total always sits OUTSIDE the bar — never squeezed into a segment where its
+  // contrast would depend on the hue underneath.
+  var padL=stacked?0:Math.min(112,Math.max(52,labW));
+  var padR=Math.min(96,Math.max(34,totalW));
+  var plotW=Math.max(40,W-padL-padR);
+  rows.forEach(function(r,ri){
+    var y0=padT+ri*(rowH+gapY),bh=Math.min(22,(stacked?rowH-18:rowH)-6);
+    var by=stacked?y0+16:y0+(rowH-bh)/2;
+    var lab=el('text',{class:'tick','font-weight':'600'});
+    if(stacked){lab.setAttribute('x',0);lab.setAttribute('y',y0+10);}
+    else{lab.setAttribute('x',padL-10);lab.setAttribute('y',by+bh/2+4);lab.setAttribute('text-anchor','end');}
+    lab.textContent=r.label;g.appendChild(lab);
+    var x=padL,total=totals[ri];
+    r.segments.forEach(function(s,si){
+      if(s.value<=0)return;
+      var w=(s.value/max)*plotW;
+      var color=s.color||slot(s.slot||si+1);
+      var gapX=x===padL?0:2;                     // 2px surface gap between segments
+      var segW=Math.max(1,w-gapX);
+      g.appendChild(el('rect',{x:x+gapX,y:by,width:segW,height:bh,fill:color,class:'mark'}));
+      var pctv=Math.round(s.value/total*100);
+      var txt=pctv+'%';
+      if(txt.length*7+14<=segW){                 // only label when it fits with padding
+        var t=el('text',{x:x+gapX+segW/2,y:by+bh/2+4,'text-anchor':'middle'});
+        t.setAttribute('font-size','11');t.setAttribute('font-weight','700');
+        t.setAttribute('fill',inkOn(color));
+        t.textContent=txt;g.appendChild(t);
+      }
+      hit(g,x,by-4,Math.max(segW+gapX,6),bh+8,r.label+' · '+s.name,
+        [{color:color,name:s.name,value:fmt(spec.fmt,s.value)},
+         {name:'of '+r.label,value:pctv+'%'}]);
+      x+=w;
+    });
+    var tot=el('text',{x:Math.min(W-4,x+8),y:by+bh/2+4,class:'dlabel'});
+    tot.textContent=fmt(spec.fmt,total);
+    if(x+8+totalW>W){tot.setAttribute('x',W-4);tot.setAttribute('text-anchor','end');}
+    g.appendChild(tot);
+  });
+}
+
+/* ---------- chart: line (times over sessions) ---------- */
+function line(svg,W,spec){
+  var pad={t:16,r:52,b:34,l:52},H=spec.height||260;
+  var plotW=W-pad.l-pad.r,plotH=H-pad.t-pad.b;
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('width',W);svg.setAttribute('height',H);
+  var xs=spec.x,n=xs.length;
+  var vals=[];spec.series.forEach(function(s){s.values.forEach(function(v){if(v!=null)vals.push(v);});});
+  if(spec.baseline!=null)vals.push(spec.baseline);
+  var lo=Math.min.apply(null,vals),hi=Math.max.apply(null,vals);
+  var padY=(hi-lo)*0.18||Math.max(0.5,hi*0.02);
+  var ticks=niceTicks(lo-padY,hi+padY,3);
+  var y0=ticks[0],y1=ticks[ticks.length-1];
+  var y=function(v){return pad.t+plotH-((v-y0)/(y1-y0))*plotH;};
+  var x=function(i){return n===1?pad.l+plotW/2:pad.l+(i/(n-1))*plotW;};
+  var g=el('g');svg.appendChild(g);
+
+  ticks.forEach(function(t){
+    g.appendChild(el('line',{x1:pad.l,x2:W-pad.r,y1:y(t),y2:y(t),class:'gridline'}));
+    var lb=el('text',{x:pad.l-7,y:y(t)+4,class:'tick','text-anchor':'end'});
+    lb.textContent=fmt(spec.fmt,t);g.appendChild(lb);
+  });
+  if(spec.baseline!=null){
+    var byv=y(spec.baseline);
+    g.appendChild(el('line',{x1:pad.l,x2:W-pad.r,y1:byv,y2:byv,stroke:tok('--axis'),'stroke-width':1}));
+    // Sits above the rule, right-anchored inside the canvas — the right gutter is
+    // reserved for the series end-label, so a label placed there would overflow.
+    var bl=el('text',{x:W-pad.r,y:Math.max(10,byv-6),class:'baseline-label','text-anchor':'end'});
+    bl.textContent=spec.baselineLabel||'target';g.appendChild(bl);
+  }
+  var cross=el('line',{y1:pad.t,y2:pad.t+plotH,class:'crosshair'});g.appendChild(cross);
+
+  spec.series.forEach(function(s,si){
+    var color=s.color||slot(s.slot||si+1),d='',started=false;
+    s.values.forEach(function(v,i){
+      if(v==null){started=false;return;}
+      d+=(started?'L':'M')+x(i)+' '+y(v);started=true;
+    });
+    if(d)g.appendChild(el('path',{d:d,fill:'none',stroke:color,'stroke-width':2,
+      'stroke-linejoin':'round','stroke-linecap':'round',class:'mark'}));
+    s.values.forEach(function(v,i){
+      if(v==null)return;
+      g.appendChild(el('circle',{cx:x(i),cy:y(v),r:4,fill:color,class:'ring'}));
+    });
+    // label the last point of each series (they separate by construction here)
+    var li=s.values.length-1;while(li>=0&&s.values[li]==null)li--;
+    if(li>=0){
+      var t=el('text',{x:x(li)+8,y:y(s.values[li])-8,class:'dlabel'});
+      t.textContent=fmt(spec.fmt,s.values[li]);
+      if(x(li)+8>W-pad.r-8){t.setAttribute('x',x(li)-8);t.setAttribute('text-anchor','end');}
+      g.appendChild(t);
+    }
+  });
+
+  xs.forEach(function(lab,i){
+    if(n>7&&i%Math.ceil(n/6)!==0&&i!==n-1)return;
+    var t=el('text',{x:x(i),y:H-14,class:'tick','text-anchor':'middle'});
+    t.textContent=lab;g.appendChild(t);
+  });
+
+  // Hit bands: one per x position, at least 24px wide, clipped to the plot area so
+  // a sparse series never leaves a tooltip trigger sitting over empty space.
+  var bandW=n===1?plotW:plotW/(n-1);
+  var loX=pad.l-(n===1?0:Math.min(bandW/2,pad.l)),hiX=W-pad.r;
+  xs.forEach(function(lab,i){
+    var rows=spec.series.filter(function(s){return s.values[i]!=null;}).map(function(s){
+      return {color:s.color||slot(s.slot||spec.series.indexOf(s)+1),name:s.name,value:fmt(spec.fmt,s.values[i])};
+    });
+    if(!rows.length)return;
+    if(spec.extra&&spec.extra[i])rows=rows.concat(spec.extra[i]);
+    var want=Math.max(bandW,24);
+    var x0=Math.max(loX,x(i)-want/2),x1=Math.min(hiX,x(i)+want/2);
+    if(x1-x0<8){x0=Math.max(loX,x(i)-8);x1=Math.min(hiX,x(i)+8);}
+    hit(g,x0,pad.t,x1-x0,plotH,spec.xFull?spec.xFull[i]:lab,rows,function(on){
+      cross.setAttribute('x1',x(i));cross.setAttribute('x2',x(i));
+      cross.style.opacity=on?'1':'0';
+    });
+  });
+}
+
+/* ---------- chart: consistency heatmap (weeks x days) ---------- */
+function heat(svg,W,spec){
+  var labW=42,cell=Math.max(14,Math.min(30,(W-labW-8)/7-4)),gap=4;
+  var rows=spec.rows,H=18+rows.length*(cell+gap);
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('width',W);svg.setAttribute('height',H);
+  var g=el('g');svg.appendChild(g);
+  spec.dow.forEach(function(d,i){
+    var t=el('text',{x:labW+i*(cell+gap)+cell/2,y:10,class:'tick','text-anchor':'middle'});
+    t.textContent=d;g.appendChild(t);
+  });
+  var max=1;rows.forEach(function(r){r.cells.forEach(function(c){if(c&&c.value>max)max=c.value;});});
+  rows.forEach(function(r,ri){
+    var y=18+ri*(cell+gap);
+    var lb=el('text',{x:labW-8,y:y+cell/2+4,class:'tick','text-anchor':'end'});
+    lb.textContent=r.label;g.appendChild(lb);
+    r.cells.forEach(function(c,ci){
+      var x=labW+ci*(cell+gap);
+      var fill=tok('--surface-2'),stroke=tok('--border'),bin=-1;
+      if(c&&c.value>0){bin=Math.min(4,1+Math.floor((c.value/max)*3.999));fill=seq(bin);stroke='transparent';}
+      g.appendChild(el('rect',{x:x,y:y,width:cell,height:cell,rx:5,fill:fill,
+        stroke:stroke,'stroke-width':1,class:'mark'}));
+      if(c&&c.planned&&!c.logged){
+        g.appendChild(el('circle',{cx:x+cell/2,cy:y+cell/2,r:2.5,fill:tok('--text-muted')}));
+      }
+      if(c){
+        hit(g,x-2,y-2,cell+4,cell+4,c.label,
+          c.logged?[{color:seq(Math.max(1,bin)),name:'logged',value:fmt(spec.fmt,c.value)}]
+                  :[{name:c.planned?'planned, no log yet':'rest day',value:c.planned?'—':'rest'}]);
+      }
+    });
+  });
+}
+
+/* ---------- sparkline ---------- */
+function spark(svg,W,spec){
+  var H=spec.height||30,pad=3,vals=spec.values.filter(function(v){return v!=null;});
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('width',W);svg.setAttribute('height',H);
+  if(vals.length<2)return;
+  var lo=Math.min.apply(null,vals),hi=Math.max.apply(null,vals);
+  if(hi===lo){hi=lo+1;}
+  var n=spec.values.length;
+  var x=function(i){return pad+(i/(n-1))*(W-2*pad);};
+  var y=function(v){return H-pad-((v-lo)/(hi-lo))*(H-2*pad);};
+  var d='',started=false;
+  spec.values.forEach(function(v,i){if(v==null){started=false;return;}d+=(started?'L':'M')+x(i)+' '+y(v);started=true;});
+  var g=el('g');svg.appendChild(g);
+  g.appendChild(el('path',{d:d,fill:'none',stroke:tok('--deemph'),'stroke-width':2,
+    'stroke-linecap':'round','stroke-linejoin':'round'}));
+  var li=n-1;while(li>=0&&spec.values[li]==null)li--;
+  var pi=li-1;while(pi>=0&&spec.values[pi]==null)pi--;
+  if(pi>=0){                                     // current period in the accent
+    g.appendChild(el('path',{d:'M'+x(pi)+' '+y(spec.values[pi])+'L'+x(li)+' '+y(spec.values[li]),
+      fill:'none',stroke:slot(1),'stroke-width':2,'stroke-linecap':'round'}));
+  }
+  if(li>=0)g.appendChild(el('circle',{cx:x(li),cy:y(spec.values[li]),r:3,fill:slot(1),class:'ring'}));
+}
+
+var KIND={columns:columns,stack:stack,line:line,heat:heat,spark:spark};
+
+function draw(fig){
+  var spec;
+  try{spec=JSON.parse(fig.getAttribute('data-chart'));}catch(e){return;}
+  var svg=fig.querySelector('svg.viz');if(!svg)return;
+  var host=svg.parentNode;
+  var W=Math.max(240,Math.round(host.getBoundingClientRect().width)||300);
+  while(svg.firstChild)svg.removeChild(svg.firstChild);
+  (KIND[spec.type]||columns)(svg,W,spec);
+}
+
+function initTables(){
+  document.querySelectorAll('.chart-table').forEach(function(tbl){
+    var btn=document.querySelector('[data-table-for="'+tbl.id+'"]');
+    tbl.hidden=true;
+    if(!btn)return;
+    btn.hidden=false;btn.setAttribute('aria-expanded','false');btn.setAttribute('aria-controls',tbl.id);
+    btn.addEventListener('click',function(){
+      var open=tbl.hidden;tbl.hidden=!open;
+      btn.setAttribute('aria-expanded',String(open));
+      btn.textContent=open?'Hide table':'Table view';
+    });
+  });
+}
+
+function drawAll(){document.querySelectorAll('figure.chart[data-chart]').forEach(draw);}
+var rt;
+window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(drawAll,120);});
+window.addEventListener('tt-theme-change',drawAll);
+if(window.matchMedia)try{window.matchMedia('(prefers-color-scheme:dark)').addEventListener('change',drawAll);}catch(e){}
+initTables();drawAll();
+window.ttDrawCharts=drawAll;
+})();
+</script>
+
+</body></html>
