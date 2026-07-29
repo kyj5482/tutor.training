@@ -107,9 +107,12 @@ function statusOf(day, todayISO) {
   return null;
 }
 
-function cell(dateISO, day, { todayISO, outOfRange, compact }) {
+function cell(dateISO, day, { todayISO, outOfRange, dow }) {
   const d = D.parseISO(dateISO);
-  const dnum = d.getUTCDate();
+  // The week strip labels each cell with its own weekday instead of relying on a
+  // header row, because the strip reflows to 2 and then 1 column on a phone and a
+  // separate 7-column header would no longer line up with anything.
+  const dnum = dow ? `${DOW[(d.getUTCDay() + 6) % 7]} ${d.getUTCDate()}` : String(d.getUTCDate());
   const st = day ? statusOf(day, todayISO) : null;
   const has = day && (day.planned.length || day.log);
   const cls = ['cal-cell'];
@@ -127,7 +130,7 @@ function cell(dateISO, day, { todayISO, outOfRange, compact }) {
   const aria = `${dateISO}${st ? ' — ' + st.label : ' — rest day'}`;
   const tag = has ? 'button' : 'div';
   return `<${tag} class="${cls.join(' ')}"${has ? ` data-day="${dateISO}" aria-pressed="false"` : ''} aria-label="${esc(aria)}">
-    <span class="dnum">${dnum}${compact ? '' : ''}</span>
+    <span class="dnum">${esc(dnum)}</span>
     ${st ? `<span class="cal-dots"><span class="dot ${st.dot}" title="${esc(st.label)}"></span>${day.log && day.log.condition ? `<span class="muted" style="font-size:.66rem">c${day.log.condition}</span>` : ''}</span>` : ''}
     ${chips}${vol}
   </${tag}>`;
@@ -144,7 +147,7 @@ function monthGrid(monthISO, byDate, todayISO) {
     const iso = D.fmtISO(d);
     if (i >= 35 && d.getUTCMonth() !== m - 1) break;
     cells.push(cell(iso, byDate.get(iso), {
-      todayISO, outOfRange: d.getUTCMonth() !== m - 1, compact: true,
+      todayISO, outOfRange: d.getUTCMonth() !== m - 1,
     }));
   }
   return `<div class="cal-grid" role="grid">${DOW.map(d => `<div class="cal-dow" role="columnheader">${d}</div>`).join('')}${cells.join('')}</div>`;
@@ -156,12 +159,11 @@ function weekStrip(weekId, byDate, todayISO) {
   const cells = [];
   for (let i = 0; i < 7; i++) {
     const iso = D.fmtISO(D.addDays(monday, i));
-    cells.push(cell(iso, byDate.get(iso), { todayISO }));
+    cells.push(cell(iso, byDate.get(iso), { todayISO, dow: true }));
   }
-  return `<div class="week-strip" role="grid">${DOW.map((d, i) => {
-    const iso = D.fmtISO(D.addDays(monday, i));
-    return `<div class="cal-dow" role="columnheader">${d} <span style="opacity:.7">${D.parseISO(iso).getUTCDate()}</span></div>`;
-  }).join('')}${cells.join('')}</div>`;
+  // No ARIA role: these are 7 sibling buttons with self-describing labels, and a
+  // grid/list role would promise structure the reflowed layout doesn't have.
+  return `<div class="week-strip">${cells.join('')}</div>`;
 }
 
 function calLegend() {
@@ -171,6 +173,57 @@ function calLegend() {
     <span class="item"><span class="dot missed"></span>Planned, no log</span>
     <span class="item"><span class="dot planned"></span>Coming up</span>
   </div>`;
+}
+
+// ---------- session card / list row (the "My Schedule" primitives) ----------
+
+const MON3 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+// A shift-style card: date block, what the session is, and its status.
+// `action` is the clock widget on today's card and nothing on any other day.
+function sessionCard(day, { todayISO, action = '', href } = {}) {
+  const d = D.parseISO(day.date);
+  const st = statusOf(day, todayISO);
+  const plans = day.planned;
+  const kinds = plans.length
+    ? [...new Set(plans.map(p => p.type))].join(' + ')
+    : day.log ? (day.log.type || 'Swim') : 'Rest';
+  const mins = plans.reduce((x, p) => x + (p.minutes || 0), 0);
+  const meters = plans.length ? day.plannedMeters : day.loggedMeters;
+  const facts = [
+    mins ? `${mins} min` : (day.log && day.log.minutes ? `${day.log.minutes} min` : ''),
+    meters ? `${day.approx && !plans.length ? '~' : ''}${fmtMeters(meters)}` : '',
+    plans.map(p => p.note).filter(Boolean)[0] || '',
+  ].filter(Boolean).join(' · ');
+  const title = `<h4>${esc(kinds)}${plans.length ? '' : day.log ? '' : ''}</h4>`;
+  const body = `<div class="body">
+    ${title}
+    <p class="line">${esc(facts) || 'Nothing planned'}</p>
+    <p class="status-line" style="margin:6px 0 0">
+      ${st ? `<span class="badge${st.dot === 'done' ? ' good' : st.dot === 'partial' ? ' warn' : st.dot === 'missed' ? ' crit' : ''}">${esc(st.label)}</span>` : '<span class="badge">Rest day</span>'}
+      ${href ? `<a href="${href}" style="font-size:.82rem">details →</a>` : ''}
+    </p>
+    ${action}
+  </div>`;
+  return `<div class="session-card">
+    <div class="cal-mark" aria-hidden="true">
+      <div class="w">${DOW[(d.getUTCDay() + 6) % 7]}</div>
+      <div class="d">${d.getUTCDate()}</div>
+      <div class="w">${MON3[d.getUTCMonth()]}</div>
+    </div>
+    ${body}
+  </div>`;
+}
+
+// A tappable list row. Used by Log, More, and "Up next".
+function row({ title, sub, value, href, badge }) {
+  const inner = `<span class="main"><span class="t">${title}</span>${sub ? `<span class="s">${sub}</span>` : ''}</span>
+    ${badge || ''}${value ? `<span class="val">${value}</span>` : ''}${href ? '<span class="chev" aria-hidden="true">›</span>' : ''}`;
+  return `<li>${href ? `<a href="${href}">${inner}</a>` : `<span class="row">${inner}</span>`}</li>`;
+}
+
+function rowList(rows) {
+  return rows.length ? `<ul class="rows">${rows.join('')}</ul>` : '';
 }
 
 // ---------- day detail ----------
@@ -192,7 +245,23 @@ function sessionBlock(s) {
   </div>`;
 }
 
-function dayDetail(day, { todayISO, weekHref, logHref }) {
+// What the in-app clock actually measured, next to what the plan asked for.
+// Neither replaces the other: `session:` is the intention, duration_min the fact.
+function clockFacts(c) {
+  if (!c) return '';
+  const span = c.in ? `${esc(c.in)}${c.out ? `–${esc(c.out)}` : ''}` : '';
+  const badge = c.plannedMinutes && c.minutes
+    ? `<span class="badge${c.minutes >= c.plannedMinutes ? ' good' : ' warn'}">${c.minutes >= c.plannedMinutes ? 'full' : 'short'} of ${c.plannedMinutes} min planned</span>`
+    : '';
+  const bits = [
+    span ? `clocked ${span}` : '',
+    c.minutes ? `${c.minutes} min in the water` : '',
+    c.pauses ? `${c.pauses} pause${c.pauses > 1 ? 's' : ''}` : '',
+  ].filter(Boolean).join(' · ');
+  return `<p class="status-line"><span class="badge accent">⏱ clock</span> ${esc(bits)} ${badge}</p>`;
+}
+
+function dayDetail(day, { todayISO, weekHref, logHref, clock = '' }) {
   const d = D.parseISO(day.date);
   const nice = `${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][(d.getUTCDay() + 6) % 7]}, ${d.getUTCDate()} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getUTCMonth()]} ${d.getUTCFullYear()}`;
   const st = statusOf(day, todayISO);
@@ -215,9 +284,11 @@ function dayDetail(day, { todayISO, weekHref, logHref }) {
       ${day.date === todayISO ? '<span class="badge accent">Today</span>' : ''}
     </div>
     ${day.pain ? `<div class="alert"><p class="t">Body flag in this log</p><p style="margin:0">Talk to your coach and your parents before the next session.</p></div>` : ''}
+    ${clock}
     ${day.planned.length ? `<h4 style="margin:14px 0 0">Plan${weekHref ? ` <a class="muted" href="${weekHref}" style="font-weight:400;font-size:.8rem">week plan →</a>` : ''}</h4>${day.planned.map(sessionBlock).join('')}` : ''}
     ${log ? `<h4 style="margin:16px 0 4px">Log${logHref ? ` <a class="muted" href="${logHref}" style="font-weight:400;font-size:.8rem">full log →</a>` : ''}</h4>
       <p class="status-line">${esc(log.session)}${log.condition ? ` · condition ${log.condition}/5` : ''}${day.loggedMeters ? ` · ${fmtMeters(day.loggedMeters)}${day.approx ? '<span class="muted" style="font-weight:400"> (plan distance — this session was cut short)</span>' : ''}` : ''}</p>
+      ${clockFacts(log.clock)}
       ${repRows}
       ${log.wentWell.length ? `<h4 style="margin:12px 0 2px">What went well</h4><ul class="tight">${log.wentWell.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
       ${log.toImprove.length ? `<h4 style="margin:12px 0 2px">What to improve</h4><ul class="tight">${log.toImprove.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}`
@@ -229,5 +300,6 @@ function dayDetail(day, { todayISO, weekHref, logHref }) {
 
 module.exports = {
   chart, hasData, tile, monthGrid, weekStrip, calLegend, dayDetail, sessionBlock,
-  statusOf, fmtMeters, fmtPct, fmtCond, applyFmt, DOW,
+  sessionCard, row, rowList, clockFacts,
+  statusOf, fmtMeters, fmtPct, fmtCond, applyFmt, DOW, MON3,
 };

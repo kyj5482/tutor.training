@@ -15,7 +15,8 @@ var NS='http://www.w3.org/2000/svg';
 function el(n,a){var e=document.createElementNS(NS,n);if(a)for(var k in a){if(a[k]!=null)e.setAttribute(k,a[k]);}return e;}
 function tok(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim();}
 function slot(i){return tok('--series-'+((i-1)%6+1));}
-function seq(i){return tok('--seq-'+['100','250','350','450','600'][Math.max(0,Math.min(4,i))]);}
+/* bin 1..4 → the four validated ordinal steps, in order. */
+function seq(bin){return tok('--seq-'+Math.max(1,Math.min(4,bin)));}
 
 /* ---------- formatting ---------- */
 function comma(n){return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,',');}

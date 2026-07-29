@@ -11,8 +11,12 @@ their own path and builds a self-feedback habit through records.
    - `plan-week` — plan this week's training (target times derived from PBs)
    - `training-log` — log a training day (what went well / what to improve / remembered lap times)
    - `training-feedback` — expert swim-coach feedback based on plans and logs
-2. **Web site** (`web/`) — static site builder that reads the data. Deployed to GitHub Pages
-   from the `main` branch (`docs/` folder).
+2. **Web app** (`web/`) — static site builder that reads the data and emits an installable PWA.
+   Deployed to GitHub Pages from the `main` branch (`docs/` folder). Five app destinations per
+   athlete: Schedule / Timer / Log / Progress / More. The **training clock** (start/pause/finish)
+   runs in the browser and stores segments in `localStorage`; its "Copy for log" block is what the
+   `training-log` skill pastes into a log file, so the markdown stays the only permanent record.
+   UI/UX and colour decisions live in `web/DESIGN.md` — read it before changing tokens or layout.
 
 ## Language policy
 
@@ -44,6 +48,14 @@ data/athletes/<slug>/
 - **Korea-based athlete** (`country: KOR`): calendar year. Folder name is `2026` style.
 
 Compute new season folders with this rule. Week numbers are ISO 8601 (`2026-W31`, Monday start).
+
+### Clock fields in a log file (from the app timer)
+
+`logs/<date>.md` frontmatter may carry `clock_in`, `clock_out`, `duration_min`, `clock_pauses`,
+and `planned_min`, pasted verbatim from the app's Timer screen. `duration_min` is the only
+**measured** duration in the system; `session:` is only what was intended, so the UI shows both
+rather than letting one replace the other. If the timer wasn't used, the keys are absent — never
+estimated.
 
 ### profile.md format
 
@@ -86,7 +98,8 @@ athlete's current PB**. Details live in the `plan-week` skill. Summary:
 node web/build.js                        # reads data/, writes static HTML to docs/
 TT_TODAY=2026-07-29 node web/build.js    # pin "today" — makes a build reproducible
 node web/test/render-check.js            # every chart draws marks at 320/640/1040px
-node web/test/link-check.js              # every link is relative and resolves
+node web/test/link-check.js              # relative links, five app screens, PWA assets exist
+node web/test/clock-check.js             # the clock's elapsed/pause/log-block arithmetic
 cd docs && python3 -m http.server 3111   # local preview
 ```
 
@@ -94,13 +107,15 @@ cd docs && python3 -m http.server 3111   # local preview
 
   | File | Responsibility |
   |------|----------------|
-  | `web/build.js` | page assembly — 5 tabs per athlete (Today / Calendar / Progress / Season plan / Yearbook) + a page per source document |
+  | `web/build.js` | page assembly — 5 app screens per athlete (Schedule / Timer / Log / Progress / More) + a page per source document, plus the manifest, service worker, and icons |
   | `web/lib/dates.js` | UTC-only date math (ISO weeks, season folders, swim time parse/format) |
   | `web/lib/md.js` | frontmatter, inline markdown, tables, escaping |
   | `web/lib/metrics.js` | the KPI engine — timeline, aggregates, comparisons, streaks, retrospective prompts |
   | `web/lib/theme.js` | CSS custom properties + all app CSS; light/dark |
   | `web/lib/chart-runtime.js` | client-side SVG chart drawing (inlined into every page) |
-  | `web/lib/components.js` | chart figures, KPI tiles, calendar grids, day detail |
+  | `web/lib/components.js` | chart figures, KPI tiles, calendar grids, list rows, session cards, day detail |
+  | `web/lib/clock.js` | the training clock — widget markup + the localStorage stopwatch |
+  | `web/lib/pwa.js` | manifest, icons, cache-first service worker, install prompt |
 
 - **Charts**: the runtime measures real container width and draws at device pixels — never a
   `viewBox`-scaled SVG, which would shrink 11px labels to 5px on a phone. Every chart ships a
@@ -111,11 +126,16 @@ cd docs && python3 -m http.server 3111   # local preview
   day `approx` and the UI prefixes `~` rather than inventing a discount; week-over-week compares
   this week *to date* against last week *up to the same weekday*; a delta with no real previous
   value is replaced by prose, never rendered as "↓100%".
-- Both tests run in CI before `docs/` is committed. **Run them after any web change** — they are the
-  only automated check (no headless browser is available in this environment).
+- All three tests run in CI before `docs/` is committed. **Run them after any web change** — they are
+  the only automated check (no headless browser is available in this environment; `clock-check.js`
+  runs `CLOCK_JS` against a small stub of the browser globals it touches).
 - **Deploy**: GitHub Pages serves the `main` branch `/docs` folder. On push, the GitHub Actions
   workflow (`.github/workflows/deploy.yml`) rebuilds `docs/` and commits it back to `main`
   (guarded against retrigger loops). Contributors may also run the build locally and commit `docs/`.
+- **PWA**: `manifest.webmanifest` uses relative `start_url`/`scope`; `sw.js` precaches the app
+  shell (root + every athlete's five screens) cache-first so the timer works with no signal at the
+  pool. Its cache version is the build date, so a deploy retires the installed shell. `link-check.js`
+  asserts every precached path and manifest icon actually exists.
 - All generated links must be RELATIVE (Pages serves under `/<repo>/`; absolute paths break).
   Every path in `build.js` derives from one `depth` value via `shell(depth)` — don't hand-count `../`.
 - Node is installed via nvm: `export PATH="$HOME/.nvm/versions/node/v24.18.0/bin:$PATH"`

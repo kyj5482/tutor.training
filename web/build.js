@@ -11,6 +11,8 @@ const M = require('./lib/metrics');
 const { CSS, THEME_JS, THEME_HEAD_JS } = require('./lib/theme');
 const { CHART_JS } = require('./lib/chart-runtime');
 const C = require('./lib/components');
+const { CLOCK_JS, clockWidget } = require('./lib/clock');
+const PWA = require('./lib/pwa');
 
 const ROOT = path.join(__dirname, '..');
 const DATA = path.join(ROOT, 'data', 'athletes');
@@ -84,37 +86,60 @@ function parsePBs(body) {
 
 // ---------- page shell ----------
 
+// The five app destinations. Five is the ceiling for a bottom tab bar; Season
+// plan and Yearbook are browsed monthly, not daily, so they live under More.
 const NAV = [
-  { key: 'today', label: 'Today', file: 'index.html' },
-  { key: 'calendar', label: 'Calendar', file: 'calendar.html' },
-  { key: 'progress', label: 'Progress', file: 'progress.html' },
-  { key: 'plan', label: 'Season plan', file: 'season.html' },
-  { key: 'yearbook', label: 'Yearbook', file: 'yearbook.html' },
+  { key: 'schedule', label: 'Schedule', icon: '▤', file: 'index.html' },
+  { key: 'timer', label: 'Timer', icon: '◷', file: 'timer.html' },
+  { key: 'log', label: 'Log', icon: '✎', file: 'log.html' },
+  { key: 'progress', label: 'Progress', icon: '▦', file: 'progress.html' },
+  { key: 'more', label: 'More', icon: '⋯', file: 'more.html' },
 ];
 
-function page({ title, depth, who, whoHref, nav, navBase = '', crumb, body, script = '' }) {
+// Every path in a page derives from one `depth`, so no '../' is ever hand-counted.
+function page({ title, depth, who, nav, navBase = '', crumb, body, script = '', athleteHref }) {
   const home = '../'.repeat(depth) || './';
-  const tabs = nav
-    ? `<nav class="tabs" aria-label="Sections">${NAV.map(n =>
-        `<a href="${navBase}${n.file}"${n.key === nav ? ' aria-current="page"' : ''}>${n.label}</a>`).join('')}</nav>`
+  const tabLinks = (cls) => NAV.map(n =>
+    `<a href="${navBase}${n.file}"${n.key === nav ? ' aria-current="page"' : ''}>
+      <span class="ico" aria-hidden="true">${n.icon}</span>${n.label}</a>`).join('');
+  const tabbar = nav
+    ? `<nav class="tabbar" aria-label="Main">${tabLinks()}</nav>`
+    : '';
+  const rail = nav ? `<nav class="rail" aria-label="Main">${tabLinks()}</nav>` : '';
+  // The clock's running state has to be visible from every screen, not only Timer.
+  const pip = nav
+    ? `<a class="livepip" id="live-pip" href="${navBase}timer.html" hidden>
+        <span class="bulb"></span><span data-pip-text>0:00</span></a>`
     : '';
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>${esc(title)} · tutor.training</title>
+${PWA.pwaHead(depth)}
 <script>${THEME_HEAD_JS}</script>
 <style>${CSS}</style></head><body>
-<header class="topbar">
-  <a class="brand" href="${home}index.html">🏊 tutor.training</a>
-  ${who ? `<span class="who">${whoHref ? `<a href="${whoHref}" style="color:inherit">${esc(who)}</a>` : esc(who)}</span>` : ''}
+<div class="app">
+<header class="appbar">
+  ${who
+    ? `<a class="who" href="${athleteHref || `${home}athletes.html`}">
+         <span class="mark" aria-hidden="true">🏊</span>${esc(who)}<span class="caret" aria-hidden="true">▾</span></a>`
+    : `<a class="who" href="${home}index.html"><span class="mark" aria-hidden="true">🏊</span>tutor.training</a>`}
   <span class="spacer"></span>
+  ${pip}
   <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch colour mode">☾</button>
 </header>
-${tabs}
-<main>${crumb ? `<div class="crumb">${crumb}</div>` : ''}${body}</main>
+<div class="shell">
+${rail}
+<main>${crumb ? `<div class="crumb">${crumb}</div>` : ''}${body}
 <footer>A growth record built by athletes, parents, and coaches together</footer>
+</main>
+</div>
+${tabbar}
+</div>
 <script>${THEME_JS}</script>
 <script>${CHART_JS}</script>
+<script>${CLOCK_JS}</script>
+<script>${PWA.pwaClientJs(`${home}sw.js`)}</script>
 ${script ? `<script>${script}</script>` : ''}
 </body></html>`;
 }
@@ -156,7 +181,7 @@ function buildIndex(athletes) {
       <div class="card-head">
         <h3 style="font-size:1.15rem"><a href="athletes/${a.slug}/index.html">${esc(a.profile.meta.name)}</a></h3>
         <span class="badge">${esc(a.profile.meta.country)}</span>
-        ${k.streakWeeks > 1 ? `<span class="badge good">${k.streakWeeks}-week streak</span>` : ''}
+        ${k.streakWeeks > 1 ? `<span class="badge hot">${k.streakWeeks}-week streak</span>` : ''}
       </div>
       <p class="muted" style="margin:.2em 0">${s ? esc(seasonLabel(a, s)) : 'no season yet'}${phase ? ` · ${esc(phase)}` : ''}</p>
       ${k.nextMeet ? `<p style="margin:.3em 0;font-weight:600">${esc(k.nextMeet.name)} — ${k.nextMeet.daysOut === 0 ? 'today' : `${k.nextMeet.daysOut} days out`}</p>` : ''}
@@ -167,46 +192,76 @@ function buildIndex(athletes) {
         ${C.tile({ label: 'Sessions logged', value: String(k.thisWeek.sessions), unit: k.thisWeek.plannedSessions ? `of ${k.thisWeek.plannedSessions}` : '', deltaLabel: k.plannedRemaining ? `${k.plannedRemaining} to go` : 'week complete' })}
       </div>
       <p class="muted" style="margin:.6em 0 0">${next ? `Next up: <strong>${esc(dowShort(next.date))} ${esc(niceDate(next.date))}</strong> — ${next.planned.map(p => esc(p.type)).join(' + ')}` : 'Nothing planned yet — use <code>plan-week</code>'}</p>
+      <p style="margin:12px 0 0"><a class="btn primary block" href="athletes/${a.slug}/index.html">Open ${esc(a.profile.meta.name.split(' ')[0])}’s schedule</a></p>
     </div>`;
   }).join('');
-  write('index.html', page({
-    title: 'Athletes', depth: 0,
-    body: `<h1>Athletes</h1>
-      <p class="sub">Plan your own week, log every session, and watch the numbers move.</p>
-      <div class="grid">${cards}</div>`,
-  }));
+  const body = `<h1>Who is training?</h1>
+      <p class="sub">Plan your own week, clock your sessions, and watch the numbers move.</p>
+      <div class="grid">${cards}</div>
+      <div class="card">
+        <h3>Install the app</h3>
+        <p class="muted" style="margin:.2em 0 0" id="install-hint">Add tutor.training to your home screen
+          and the timer keeps working even with no signal at the pool.</p>
+        <div class="btn-row"><button class="btn primary" id="install-app" type="button" hidden>Install</button></div>
+        <p class="muted" style="margin:10px 0 0">On iPhone: Share → <strong>Add to Home Screen</strong>.</p>
+      </div>`;
+  // Two names for one page: index.html is the PWA start_url, athletes.html is
+  // what the app bar's athlete switcher links back to from inside an athlete.
+  write('index.html', page({ title: 'Athletes', depth: 0, body }));
+  write('athletes.html', page({ title: 'Switch athlete', depth: 0, body }));
 }
 
-// ---------- Today dashboard ----------
+// ---------- Schedule (home) ----------
 
-function buildToday(a) {
+// The one screen the athlete opens on a pool deck: what is happening now, the
+// button that starts it, and the week around it. Charts live on Progress — this
+// screen answers "what am I doing and when", and nothing else.
+function buildSchedule(a) {
   const k = a.kpis;
   const s = a.seasons[0];
   const base = `athletes/${a.slug}`;
   const today = a.byDate.get(TODAY);
-  const upcoming = a.days.filter(d => d.date > TODAY && d.planned.length).slice(0, 3);
-  const wk = M.weeklySeries(a.days, TODAY, 8);
+  const upcoming = a.days.filter(d => d.date > TODAY && d.planned.length).slice(0, 4);
 
-  // Hero: what to do today. This is the one number/answer the page leads with.
-  let heroBody;
+  const plannedMin = today ? today.planned.reduce((x, p) => x + (p.minutes || 0), 0) : 0;
+  const clock = clockWidget({
+    slug: a.slug, date: TODAY, plannedMin: plannedMin || null,
+    plannedLabel: plannedMin ? `${plannedMin} min planned` : 'Unplanned session',
+  });
+
+  // The now-card is the only card on the screen with a filled primary button.
+  let nowCard;
   if (today && today.planned.length) {
-    const totalMin = today.planned.reduce((x, p) => x + (p.minutes || 0), 0);
-    heroBody = `<p class="muted" style="margin:0">Today · ${esc(dowShort(TODAY))} ${esc(niceDate(TODAY))}</p>
-      <div class="figure">${totalMin || '—'}<span class="unit"> min planned</span></div>
-      <p style="margin:.4em 0 0;font-weight:600">${today.planned.map(p => esc(p.type) + (p.meters ? ` · ${C.fmtMeters(p.meters)}` : '')).join(' + ')}</p>
-      ${today.log ? `<p class="status-line" style="color:var(--good-text)">✓ Logged — ${esc(today.log.completed === 'partial' ? 'partly done' : today.log.completed === 'false' ? 'not completed' : 'done')}</p>`
-        : `<p class="status-line">Not logged yet — write it with the <code>training-log</code> skill right after practice.</p>`}
-      ${today.planned.map(C.sessionBlock).join('')}`;
+    nowCard = `<div class="now">
+      <p class="when"><span>Today</span><span>${esc(dowShort(TODAY))} ${esc(niceDate(TODAY))}</span>
+        ${today.log ? '<span class="badge good">✓ logged</span>' : ''}</p>
+      <div class="figure">${plannedMin || '—'}<span class="unit"> min planned</span></div>
+      <p class="what">${today.planned.map(p => esc(p.type) + (p.meters ? ` · ${C.fmtMeters(p.meters)}` : '')).join(' + ')}</p>
+      ${today.planned.map(p => p.note).filter(Boolean).length
+        ? `<p class="muted" style="margin:.2em 0 0">${esc(today.planned.map(p => p.note).filter(Boolean).join(' · '))}</p>` : ''}
+      ${clock}
+      <p class="muted" style="margin:14px 0 0"><a href="#day-${TODAY}">See today’s sets →</a></p>
+    </div>`;
   } else if (today && today.log) {
-    heroBody = `<p class="muted" style="margin:0">Today · ${esc(dowShort(TODAY))} ${esc(niceDate(TODAY))}</p>
+    nowCard = `<div class="now">
+      <p class="when"><span>Today</span><span>${esc(dowShort(TODAY))} ${esc(niceDate(TODAY))}</span>
+        <span class="badge good">✓ logged</span></p>
       <div class="figure">${C.fmtMeters(today.loggedMeters)}</div>
-      <p style="margin:.4em 0 0;font-weight:600">Unplanned session — logged anyway. That counts.</p>`;
+      <p class="what">Unplanned session — logged anyway. That counts.</p>
+      ${clock}
+    </div>`;
   } else {
     const next = upcoming[0];
-    heroBody = `<p class="muted" style="margin:0">Today · ${esc(dowShort(TODAY))} ${esc(niceDate(TODAY))}</p>
+    nowCard = `<div class="now">
+      <p class="when"><span>Today</span><span>${esc(dowShort(TODAY))} ${esc(niceDate(TODAY))}</span></p>
       <div class="figure">Rest<span class="unit"> day</span></div>
-      <p style="margin:.4em 0 0">${next ? `Next session: <strong>${esc(dowShort(next.date))} ${esc(niceDate(next.date))}</strong> — ${next.planned.map(p => esc(p.type) + (p.minutes ? ` ${p.minutes} min` : '')).join(' + ')}`
-        : 'Nothing planned this week yet — plan it with the <code>plan-week</code> skill.'}</p>`;
+      <p class="what">${next
+        ? `Next session: ${esc(dowShort(next.date))} ${esc(niceDate(next.date))} — ${next.planned.map(p => esc(p.type) + (p.minutes ? ` ${p.minutes} min` : '')).join(' + ')}`
+        : 'Nothing planned this week yet — plan it with the <code>plan-week</code> skill.'}</p>
+      ${clock}
+      <p class="muted" style="margin:14px 0 0">Training anyway? Start the clock — an unplanned
+        session still counts.</p>
+    </div>`;
   }
 
   const painAlert = k.painDays.length && k.painDays[k.painDays.length - 1] >= D.fmtISO(D.addDays(D.parseISO(TODAY), -14))
@@ -214,114 +269,67 @@ function buildToday(a) {
        <p style="margin:0">Talk to your coach and your parents before the next hard session. Nothing on this page matters more than that.</p></div>`
     : '';
 
-  // With nothing logged yet, a "↓100%" delta reads as a measured collapse. Zero is
-  // the absence of a measurement here, so say that instead of computing a percentage.
+  // Two tiles only — "am I on track this week". The long view is on Progress.
   const noneYet = k.thisWeekToDate.sessions === 0;
-  const weekTile = C.tile({
-    label: 'Distance this week', value: C.fmtMeters(k.thisWeek.meters),
-    delta: noneYet || k.lastWeekToDate.meters === 0 ? null : { ...k.compare.week.meters, unit: 'm' },
-    deltaLabel: noneYet
-      ? `nothing logged yet — last week had ${C.fmtMeters(k.lastWeekToDate.meters)} by this day`
-      : k.lastWeekToDate.meters === 0 ? 'nothing logged by this day last week — you are ahead'
-      : `vs ${C.fmtMeters(k.lastWeekToDate.meters)} by this day last week`,
-    note: k.thisWeek.approxDays ? 'includes a session logged as partly done' : '',
-    spark: { values: wk.map(w => w.logged), unit: 'weeks' },
-  });
-  const sessTile = C.tile({
-    label: 'Sessions logged', value: String(k.thisWeek.sessions),
-    unit: k.thisWeek.plannedSessions ? `/ ${k.thisWeek.plannedSessions} planned` : '',
-    meter: k.adherence.thisWeek != null ? { pct: k.adherence.thisWeek, state: k.adherence.thisWeek < 0.5 ? 'warn' : '' } : null,
-    deltaLabel: k.plannedRemaining ? `${k.plannedRemaining} session${k.plannedRemaining > 1 ? 's' : ''} left this week` : 'week complete',
-  });
-  const streakTile = C.tile({
-    label: 'Weeks in a row', value: String(k.streakWeeks), unit: k.streakWeeks === 1 ? 'week' : 'weeks',
-    note: k.streakWeeks === 0 ? 'Log one session to start a streak.'
-      : noneYet ? 'One session this week keeps the streak alive.'
-      : 'Streak is alive — nice.',
-  });
-  const targetTile = C.tile({
-    label: 'Reps on target', value: k.thisWeek.onTarget == null ? '–' : C.fmtPct(k.thisWeek.onTarget),
-    delta: k.thisWeek.onTarget != null && k.compare.week.onTarget && k.compare.week.onTarget.prev != null
-      ? { abs: k.compare.week.onTarget.abs, text: `${Math.abs(Math.round(k.compare.week.onTarget.abs * 100))} pts` } : null,
-    deltaLabel: k.thisWeek.onTarget != null && k.compare.week.onTarget ? 'vs last week' : '',
-    note: k.thisWeek.repsN ? `${k.thisWeek.repsHit} of ${k.thisWeek.repsN} timed reps`
-      : 'no timed reps logged yet — write a few in your log',
-  });
-  const condTile = C.tile({
-    label: 'Avg condition', value: k.thisWeek.condition == null ? '–' : C.fmtCond(k.thisWeek.condition),
-    delta: k.thisWeek.condition != null ? k.compare.week.condition : null,
-    deltaLabel: k.thisWeek.condition != null && k.compare.week.condition ? 'vs last week'
-      : k.lastWeek.condition != null ? `last week averaged ${C.fmtCond(k.lastWeek.condition)}` : '',
-    goodDirection: 'up',
-    spark: { values: wk.map(w => w.condition), unit: 'weeks' },
-  });
+  const weekTiles = `<div class="kpi-row">
+    ${C.tile({
+      label: 'Sessions this week', value: String(k.thisWeek.sessions),
+      unit: k.thisWeek.plannedSessions ? `/ ${k.thisWeek.plannedSessions} planned` : '',
+      meter: k.adherence.thisWeek != null ? { pct: k.adherence.thisWeek, state: k.adherence.thisWeek < 0.5 ? 'warn' : '' } : null,
+      deltaLabel: k.plannedRemaining ? `${k.plannedRemaining} session${k.plannedRemaining > 1 ? 's' : ''} left` : 'week complete',
+    })}
+    ${C.tile({
+      label: 'Distance this week', value: C.fmtMeters(k.thisWeek.meters),
+      delta: noneYet || k.lastWeekToDate.meters === 0 ? null : { ...k.compare.week.meters, unit: 'm' },
+      deltaLabel: noneYet
+        ? `nothing logged yet — last week had ${C.fmtMeters(k.lastWeekToDate.meters)} by this day`
+        : k.lastWeekToDate.meters === 0 ? 'nothing logged by this day last week — you are ahead'
+        : `vs ${C.fmtMeters(k.lastWeekToDate.meters)} by this day last week`,
+      note: k.thisWeek.approxDays ? 'includes a session logged as partly done' : '',
+    })}
+    ${C.tile({
+      label: 'Weeks in a row', value: String(k.streakWeeks), unit: k.streakWeeks === 1 ? 'week' : 'weeks',
+      note: k.streakWeeks === 0 ? 'Log one session to start a streak.'
+        : noneYet ? 'One session this week keeps the streak alive.' : 'Streak is alive — nice.',
+    })}
+  </div>`;
 
-  const wkTrim = M.trimLeadingEmpty(wk, 4);
-  const weekChart = C.chart({
-    title: `Planned vs logged distance, last ${wkTrim.length} weeks`,
-    note: 'A logged day counts the plan it completed. A planned day with no log shows only its plan bar — nothing is estimated for you.',
-    height: 230,
-    emptyMessage: 'No sessions logged yet. Plan a week with plan-week, then log each day — this chart is how you see the habit build.',
-    legend: [
-      { name: 'Logged', color: 'var(--series-1)' },
-      { name: 'Planned', color: 'var(--deemph)' },
-    ],
-    spec: {
-      type: 'columns', fmt: 'm', tickFmt: 'mShort',
-      x: wkTrim.map(w => w.weekId.replace(/^\d{4}-W/, 'W')),
-      xFull: wkTrim.map(w => `${w.weekId} · ${niceDate(w.start)}–${niceDate(w.end)}`),
-      series: [
-        { name: 'Logged', values: wkTrim.map(w => w.logged), slot: 1 },
-        { name: 'Planned', values: wkTrim.map(w => w.planned), color: 'var(--deemph)' },
-      ],
-      extra: wkTrim.map(w => [{ name: 'sessions', value: `${w.sessions}/${w.plannedSessions}` }]),
-    },
-    table: {
-      header: ['Week', 'Logged', 'Planned', 'Sessions'],
-      rows: wkTrim.map(w => [w.weekId, C.fmtMeters(w.logged), C.fmtMeters(w.planned), `${w.sessions} of ${w.plannedSessions}`]),
-    },
-  });
+  const cal = calendarSection(a);
 
-  const upcomingHtml = upcoming.length
-    ? `<div class="card"><h3>Coming up</h3>${upcoming.map(d => `
-        <p class="status-line"><strong>${esc(dowShort(d.date))} ${esc(niceDate(d.date))}</strong>
-          <span class="muted">${d.planned.map(p => esc(p.type) + (p.minutes ? ` ${p.minutes} min` : '') + (p.meters ? ` · ${C.fmtMeters(p.meters)}` : '')).join(' + ')}</span></p>`).join('')}
-      <p class="muted" style="margin-top:10px"><a href="calendar.html">Open the calendar →</a></p></div>`
+  const upNext = upcoming.length
+    ? `<h2>Up next</h2>${upcoming.map(d => C.sessionCard(d, {
+        todayISO: TODAY, href: `#day-${d.date}`,
+      })).join('')}`
     : '';
 
   const lastFb = s && s.feedback.length ? s.feedback[s.feedback.length - 1] : null;
   const carry = lastFb ? require('./lib/md').bulletsUnder(lastFb.body, /carry/i) : [];
 
-  const body = `<h1>${esc(a.profile.meta.name)}</h1>
+  const body = `<h1>My Schedule</h1>
     <p class="sub">${s ? esc(seasonLabel(a, s)) : ''}${currentPhaseName(s && s.plan) ? ` · ${esc(currentPhaseName(s.plan))}` : ''}${k.nextMeet ? ` · ${esc(k.nextMeet.name)} in ${k.nextMeet.daysOut} days` : ''}</p>
     ${painAlert}
-    <div class="hero">${heroBody}</div>
-    <h2>This week at a glance</h2>
-    <div class="kpi-row">${weekTile}${sessTile}${streakTile}${targetTile}${condTile}</div>
-    <div class="card">${weekChart}</div>
-    <div class="cols two">
-      ${upcomingHtml}
-      ${carry.length ? `<div class="card"><h3>Carrying into this week</h3>
-        <p class="muted" style="margin:0 0 6px">From ${esc(lastFb.file.replace(/\.md$/, ''))} feedback</p>
-        <ul class="tight">${carry.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
-        <p class="muted" style="margin-top:10px"><a href="seasons/${s.season}/feedback/${esc(lastFb.file.replace(/\.md$/, ''))}.html">Read the feedback →</a></p></div>` : ''}
-    </div>
-    ${k.reflections.length ? `<div class="card"><h3>Worth thinking about</h3>
-      <p class="card-note">Questions from your own numbers. Answer them in your next log or in weekly feedback.</p>
-      <ul class="reflect">${k.reflections.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
-    <p class="muted"><a href="progress.html">See the long view — month, season, and year over year →</a></p>`;
+    ${nowCard}
+    ${weekTiles}
+    ${cal.html}
+    ${upNext}
+    <h2>Day detail</h2>
+    ${cal.dayPanels}
+    ${carry.length ? `<div class="card"><h3>Carrying into this week</h3>
+      <p class="muted" style="margin:0 0 6px">From ${esc(lastFb.file.replace(/\.md$/, ''))} feedback</p>
+      <ul class="tight">${carry.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+      <p class="muted" style="margin-top:10px"><a href="seasons/${s.season}/feedback/${esc(lastFb.file.replace(/\.md$/, ''))}.html">Read the feedback →</a></p></div>` : ''}`;
 
   write(`${base}/index.html`, page({
-    title: `${a.profile.meta.name} — today`, depth: 2, nav: 'today',
-    who: a.profile.meta.name, body,
+    title: `${a.profile.meta.name} — schedule`, depth: 2, nav: 'schedule',
+    who: a.profile.meta.name, body, script: cal.script,
   }));
 }
 
-// ---------- Calendar ----------
+// ---------- calendar section (used by Schedule) ----------
 
-function buildCalendar(a) {
-  const base = `athletes/${a.slug}`;
-  const k = a.kpis;
+// Returns the toolbar + grids, the day panels, and the script that switches
+// between them. Split out so the Schedule screen reads as a list of sections.
+function calendarSection(a) {
   const dated = a.days.filter(d => d.planned.length || d.log).map(d => d.date);
   const bounds = dated.length
     ? { from: dated[0], to: dated[dated.length - 1] }
@@ -329,7 +337,6 @@ function buildCalendar(a) {
   const from = bounds.from < TODAY ? bounds.from : TODAY;
   const to = bounds.to > TODAY ? bounds.to : TODAY;
 
-  // months in range
   const months = [];
   let cur = new Date(Date.UTC(Number(from.slice(0, 4)), Number(from.slice(5, 7)) - 1, 1));
   const end = new Date(Date.UTC(Number(to.slice(0, 4)), Number(to.slice(5, 7)) - 1, 1));
@@ -337,7 +344,6 @@ function buildCalendar(a) {
     months.push(D.fmtISO(cur).slice(0, 7));
     cur = new Date(Date.UTC(cur.getUTCFullYear(), cur.getUTCMonth() + 1, 1));
   }
-  // weeks in range
   const weeks = [];
   let wcur = D.mondayOfISOWeek(D.isoWeek(D.parseISO(from)).year, D.isoWeek(D.parseISO(from)).week);
   const wend = D.parseISO(to);
@@ -370,7 +376,6 @@ function buildCalendar(a) {
     </div>`;
   }).join('');
 
-  // Day panels: every day that has a plan or a log, plus today.
   const dayDates = [...new Set(a.days.filter(d => d.planned.length || d.log).map(d => d.date).concat([TODAY]))].sort();
   const dayPanels = dayDates.map(iso => {
     const day = a.byDate.get(iso) || { date: iso, planned: [], log: null, plannedMeters: 0, loggedMeters: 0, pain: false, completed: null, condition: null };
@@ -424,16 +429,24 @@ function buildCalendar(a) {
   }
   document.addEventListener('click',function(e){
     var cell=e.target.closest?e.target.closest('.cal-cell[data-day]'):null;
-    if(!cell)return;
-    var open=selectDay(cell.dataset.day);
+    var link=e.target.closest?e.target.closest('a[href^="#day-"]'):null;
+    var iso=cell?cell.dataset.day:(link?link.getAttribute('href').slice(5):null);
+    if(!iso)return;
+    if(link)e.preventDefault();
+    var open=selectDay(iso);
     if(open)open.scrollIntoView({behavior:'smooth',block:'nearest'});
   });
+  /* A document page links back as index.html#day-2026-07-20; the panels are
+     hidden by default, so the hash has to be applied, not just scrolled to. */
+  var hash=(location.hash||'').match(/^#day-(\d{4}-\d{2}-\d{2})$/);
   render();
+  if(hash){
+    var open=selectDay(hash[1]);
+    if(open)open.scrollIntoView({block:'start'});
+  }
 })();`;
 
-  const body = `<h1>Calendar</h1>
-    <p class="sub">Tap any day to see its plan and its log side by side.</p>
-    <div class="cal-toolbar">
+  const html = `<div class="cal-toolbar">
       <div class="seg" role="group" aria-label="Calendar view">
         <button type="button" data-view="week" aria-pressed="true">Week</button>
         <button type="button" data-view="month" aria-pressed="false">Month</button>
@@ -445,14 +458,180 @@ function buildCalendar(a) {
         <button type="button" id="cal-today" hidden>Today</button>
       </div>
     </div>
-    <div class="card">${monthPanels}${weekPanels}${C.calLegend()}</div>
-    <h2>Day detail</h2>
-    ${dayPanels}
-    ${consistencyCard(a)}`;
+    <div class="card">${monthPanels}${weekPanels}${C.calLegend()}</div>`;
 
-  write(`${base}/calendar.html`, page({
-    title: `${a.profile.meta.name} — calendar`, depth: 2, nav: 'calendar',
-    who: a.profile.meta.name, body, script,
+  return { html, dayPanels, script };
+}
+
+// ---------- Timer ----------
+
+// Read at arm's length, with wet hands, from a pool deck: one number, two
+// buttons, and nothing that needs scrolling to act on.
+function buildTimer(a) {
+  const base = `athletes/${a.slug}`;
+  const today = a.byDate.get(TODAY);
+  const plannedMin = today ? today.planned.reduce((x, p) => x + (p.minutes || 0), 0) : 0;
+  const planLine = today && today.planned.length
+    ? `${today.planned.map(p => esc(p.type)).join(' + ')}${plannedMin ? ` · ${plannedMin} min planned` : ''}${today.plannedMeters ? ` · ${C.fmtMeters(today.plannedMeters)}` : ''}`
+    : 'No session planned for today — an unplanned session still counts.';
+
+  const stage = `<div class="timer-stage">
+    <p class="muted" style="margin:0 0 4px">${esc(dowShort(TODAY))} ${esc(niceDate(TODAY))}</p>
+    <p style="margin:0 0 10px;font-weight:600">${planLine}</p>
+    ${clockWidget({
+      slug: a.slug, date: TODAY, plannedMin: plannedMin || null,
+      plannedLabel: plannedMin ? `${plannedMin} min planned` : '', big: true,
+    })}
+  </div>`;
+
+  const sets = today && today.planned.length
+    ? `<h2>Today’s sets</h2><div class="card">${today.planned.map(C.sessionBlock).join('')}</div>`
+    : '';
+
+  // Clock records that already made it into a log file — the permanent ones.
+  const clocked = a.days.filter(d => d.log && d.log.clock).slice(-8).reverse();
+  const history = clocked.length
+    ? `<h2>Clocked sessions</h2>
+       <p class="sub">Saved in your log files. Times still sitting in the browser are on the
+         card above until you paste them into a log.</p>
+       ${C.rowList(clocked.map(d => C.row({
+         title: `${esc(dowShort(d.date))} ${esc(niceDate(d.date))}`,
+         sub: `${esc(d.log.clock.in || '')}${d.log.clock.out ? `–${esc(d.log.clock.out)}` : ''}${d.log.clock.pauses ? ` · ${d.log.clock.pauses} pause${d.log.clock.pauses > 1 ? 's' : ''}` : ''}`,
+         value: d.log.clock.minutes ? `${d.log.clock.minutes} min` : '',
+         badge: d.log.clock.plannedMinutes && d.log.clock.minutes
+           ? `<span class="badge${d.log.clock.minutes >= d.log.clock.plannedMinutes ? ' good' : ' warn'}">${d.log.clock.minutes >= d.log.clock.plannedMinutes ? 'full' : 'short'} of ${d.log.clock.plannedMinutes}′</span>`
+           : '',
+       })))}`
+    : '';
+
+  const body = `<h1>Timer</h1>
+    <p class="sub">Tap start when you get in the water, finish when you get out. The time is
+      kept on this device, even offline.</p>
+    ${stage}
+    <div class="card">
+      <h3>How this reaches your training log</h3>
+      <ol class="tight" style="margin:6px 0 0">
+        <li>Finish the session — the elapsed time is saved on this device.</li>
+        <li>Tap <strong>Copy for log</strong>.</li>
+        <li>Run the <code>training-log</code> skill and paste it in. It goes into
+          <code>logs/${esc(TODAY)}.md</code> and becomes part of your record.</li>
+      </ol>
+    </div>
+    ${sets}
+    ${history}`;
+
+  write(`${base}/timer.html`, page({
+    title: `${a.profile.meta.name} — timer`, depth: 2, nav: 'timer',
+    who: a.profile.meta.name, body,
+  }));
+}
+
+// ---------- Log ----------
+
+function buildLog(a) {
+  const base = `athletes/${a.slug}`;
+  const k = a.kpis;
+  const logged = a.days.filter(d => d.log).slice().reverse();
+
+  const rows = logged.map(d => {
+    const season = a.seasons.find(s => s.logEntries.some(l => l.date === d.date));
+    const st = C.statusOf(d, TODAY);
+    const bits = [
+      d.log.type || 'Swim',
+      d.log.clock && d.log.clock.minutes ? `${d.log.clock.minutes} min clocked` : (d.log.minutes ? `${d.log.minutes} min` : ''),
+      d.condition != null ? `condition ${C.fmtCond(d.condition)}` : '',
+      d.log.reps.length ? `${d.log.reps.length} timed rep${d.log.reps.length > 1 ? 's' : ''}` : '',
+    ].filter(Boolean).join(' · ');
+    return C.row({
+      title: `${esc(dowShort(d.date))} ${esc(niceDate(d.date))}`,
+      sub: esc(bits),
+      value: d.loggedMeters ? `${d.approx ? '~' : ''}${C.fmtMeters(d.loggedMeters)}` : '',
+      badge: d.pain ? '<span class="badge crit">body flag</span>'
+        : st && st.dot !== 'done' ? `<span class="badge warn">${esc(st.label.replace('Logged — ', ''))}</span>` : '',
+      href: season ? `seasons/${season.season}/logs/${d.date}.html` : null,
+    });
+  });
+
+  const todayDay = a.byDate.get(TODAY);
+  const todayCard = todayDay && todayDay.log
+    ? `<div class="card"><h3>Today is logged ✓</h3>
+        <p class="muted" style="margin:.2em 0 0">${esc(todayDay.log.session || '')}${todayDay.loggedMeters ? ` · ${C.fmtMeters(todayDay.loggedMeters)}` : ''}</p></div>`
+    : `<div class="card"><h3>Write today’s log</h3>
+        <p class="muted" style="margin:.2em 0 0">Memory right after practice is the most accurate.
+          Run the <code>training-log</code> skill and it will ask you a few short questions.
+          ${todayDay && todayDay.planned.length ? 'Today’s plan is already in the file it starts from.' : ''}</p>
+        <div class="btn-row"><a class="btn" href="timer.html">Open the timer</a></div></div>`;
+
+  const missed = k.missedLogs.length
+    ? `<h2>Missing logs</h2>
+       <p class="sub">Planned days in the last 3 weeks with no log. Writing one — even a bad
+         day — is what makes every number on Progress true.</p>
+       ${C.rowList(k.missedLogs.slice().reverse().map(iso => C.row({
+         title: `${esc(dowShort(iso))} ${esc(niceDate(iso))}`,
+         sub: (a.byDate.get(iso).planned.map(p => esc(p.type) + (p.minutes ? ` ${p.minutes} min` : '')).join(' + ')),
+         badge: '<span class="badge crit">no log</span>',
+       })))}`
+    : '';
+
+  const body = `<h1>Training log</h1>
+    <p class="sub">${logged.length} session${logged.length === 1 ? '' : 's'} written so far.</p>
+    ${todayCard}
+    ${missed}
+    ${rows.length ? `<h2>Every session</h2>${C.rowList(rows)}` : '<div class="card"><p class="empty">No logs yet. Your first one starts the streak.</p></div>'}`;
+
+  write(`${base}/log.html`, page({
+    title: `${a.profile.meta.name} — log`, depth: 2, nav: 'log',
+    who: a.profile.meta.name, body,
+  }));
+}
+
+// ---------- More ----------
+
+function buildMore(a) {
+  const base = `athletes/${a.slug}`;
+  const s = a.seasons[0];
+  const p = a.profile.meta;
+
+  const pbCard = a.pbs.length
+    ? `<h2>Personal bests</h2><div class="card">
+        <div class="table-wrap"><table>
+        <thead><tr><th>Event</th><th>Course</th><th class="num">Time</th><th>Date</th></tr></thead>
+        <tbody>${a.pbs.map(x => `<tr><td>${esc(x.event)}</td><td>${esc(x.course)}</td>
+          <td class="num"><strong>${esc(x.time)}</strong></td><td>${esc(x.date)}</td></tr>`).join('')}</tbody>
+        </table></div>
+        <p class="card-note">Practice targets on your weekly plans are computed from these.</p></div>`
+    : '';
+
+  const docCount = a.seasons.reduce((n, x) => n + x.weeks.length + x.logs.length + x.feedback.length, 0);
+
+  const body = `<h1>More</h1>
+    <p class="sub">${esc(p.name)} · ${esc(p.country)}${p.birth_year ? ` · born ${esc(String(p.birth_year))}` : ''}${s ? ` · ${esc(seasonLabel(a, s))}` : ''}</p>
+    ${C.rowList([
+      C.row({ title: 'Season plan', sub: 'The year in phases, meets, and every document', value: `${docCount} docs`, href: 'season.html' }),
+      C.row({ title: 'Yearbook', sub: 'Meet results and moments of the year', href: 'yearbook.html' }),
+      C.row({ title: 'Switch athlete', sub: 'Back to the athlete list', href: '../../index.html' }),
+    ])}
+    ${pbCard}
+    <h2>App</h2>
+    <div class="card">
+      <h3>Install on your phone</h3>
+      <p class="muted" style="margin:.2em 0 0" id="install-hint">Installed, the timer opens instantly
+        and works with no signal in the pool building.</p>
+      <div class="btn-row"><button class="btn primary" id="install-app" type="button" hidden>Install</button></div>
+      <p class="muted" style="margin:10px 0 0">On iPhone: Share → <strong>Add to Home Screen</strong>.
+        On Android: menu → <strong>Install app</strong>.</p>
+    </div>
+    <div class="card">
+      <h3>Where the data lives</h3>
+      <p class="muted" style="margin:.2em 0 0">Every plan, log, and piece of feedback is a markdown
+        file in this repository — written by the <code>plan-week</code>, <code>training-log</code>,
+        and <code>training-feedback</code> skills. This app only reads them. Clock times are the one
+        exception: they sit in this browser until you paste them into a log.</p>
+    </div>`;
+
+  write(`${base}/more.html`, page({
+    title: `${a.profile.meta.name} — more`, depth: 2, nav: 'more',
+    who: a.profile.meta.name, body,
   }));
 }
 
@@ -635,6 +814,7 @@ function buildProgress(a) {
     ${zoneChart ? `<div class="card">${zoneChart}</div>` : ''}
     <h2>Keeping the promise</h2>
     <div class="card">${adherenceChart}</div>
+    ${consistencyCard(a)}
     ${paceCharts ? `<h2>Are the times moving?</h2>${paceCharts}` : ''}
     ${pbCard}
     ${k.reflections.length ? `<div class="card"><h3>Use this for your retrospective</h3>
@@ -727,7 +907,7 @@ function buildSeasonPage(a) {
   }).join('');
 
   write(`${base}/season.html`, page({
-    title: `${a.profile.meta.name} — season plan`, depth: 2, nav: 'plan',
+    title: `${a.profile.meta.name} — season plan`, depth: 2, nav: 'more',
     who: a.profile.meta.name,
     body: `<h1>Season plan</h1>
       <p class="sub">The year in phases, plus every plan, log, and piece of feedback.</p>${sections}`,
@@ -746,7 +926,7 @@ function buildDocs(a) {
       const toRoot = up(depth);
       return {
         depth, navBase: toAthlete,
-        who: a.profile.meta.name, whoHref: `${toAthlete}index.html`,
+        who: a.profile.meta.name, athleteHref: `${up(depth)}athletes.html`,
         crumb: `<a href="${toRoot}index.html">Athletes</a> / <a href="${toAthlete}index.html">${esc(a.profile.meta.name)}</a> / ${extra}`,
         toAthlete,
       };
@@ -759,17 +939,17 @@ function buildDocs(a) {
         write(`${base}/${sub}/${name}.html`, page({
           title: `${titlePrefix} ${name}`, nav: navKey, ...sh,
           body: `<h1>${titlePrefix} — ${esc(name)}</h1><p class="muted">${meta}</p>
-            <p class="muted"><a href="${sh.toAthlete}calendar.html">See this ${sub === 'logs' ? 'day' : 'week'} in the calendar →</a></p>
+            <p class="muted"><a href="${sh.toAthlete}index.html${/^\d{4}-\d{2}-\d{2}$/.test(name) ? `#day-${name}` : ''}">See this ${sub === 'logs' ? 'day' : 'week'} in the schedule →</a></p>
             ${mdToHtml(it.body)}`,
         }));
       }
     };
-    renderDocs(s.weeks, 'weeks', 'Weekly plan', 'calendar');
-    renderDocs(s.logs, 'logs', 'Training log', 'calendar');
-    renderDocs(s.feedback, 'feedback', 'Coach feedback', 'plan');
+    renderDocs(s.weeks, 'weeks', 'Weekly plan', 'schedule');
+    renderDocs(s.logs, 'logs', 'Training log', 'log');
+    renderDocs(s.feedback, 'feedback', 'Coach feedback', 'more');
     if (s.plan) {
       write(`${base}/season-plan.html`, page({
-        title: `${a.profile.meta.name} season plan`, nav: 'plan', ...shell(4, 'Season plan'),
+        title: `${a.profile.meta.name} season plan`, nav: 'more', ...shell(4, 'Season plan'),
         body: `<h1>Season plan — ${esc(seasonLabel(a, s))}</h1>${mdToHtml(s.plan.body)}`,
       }));
     }
@@ -829,7 +1009,7 @@ function buildYearbook(a) {
   show(0);
 })();` : '';
   write(`${base}/yearbook.html`, page({
-    title: `${a.profile.meta.name} — yearbook`, depth: 2, nav: 'yearbook',
+    title: `${a.profile.meta.name} — yearbook`, depth: 2, nav: 'more',
     who: a.profile.meta.name, body, script,
   }));
 }
@@ -840,12 +1020,29 @@ fs.rmSync(DIST, { recursive: true, force: true });
 const athletes = loadAthletes();
 buildIndex(athletes);
 for (const a of athletes) {
-  buildToday(a);
-  buildCalendar(a);
+  buildSchedule(a);
+  buildTimer(a);
+  buildLog(a);
   buildProgress(a);
+  buildMore(a);
   buildSeasonPage(a);
   buildYearbook(a);
   buildDocs(a);
 }
+
+// ---------- app packaging ----------
+
+// The offline shell: the root, plus every athlete's five app screens. Kept to the
+// screens a swimmer needs at the pool — the document pages fall back to the
+// network and are cached as they get read.
+const SHELL = ['./', './index.html', './athletes.html', './icons/icon.svg']
+  .concat(athletes.flatMap(a => NAV.map(n => `./athletes/${a.slug}/${n.file}`)));
+
+write('manifest.webmanifest', PWA.manifest());
+write('icons/icon.svg', PWA.ICON);
+write('icons/icon-maskable.svg', PWA.ICON_MASKABLE);
+// The version is the build date, so a deploy retires the installed shell.
+write('sw.js', PWA.serviceWorker(TODAY.replace(/-/g, ''), SHELL));
+
 fs.writeFileSync(path.join(DIST, '.nojekyll'), '');
-console.log(`✅ built docs/ for ${athletes.length} athlete(s) · today = ${TODAY}`);
+console.log(`✅ built docs/ for ${athletes.length} athlete(s) · today = ${TODAY} · ${SHELL.length} shell files precached`);

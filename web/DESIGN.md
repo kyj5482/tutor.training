@@ -1,0 +1,292 @@
+# tutor.training — app design guide
+
+The reference for how this product looks and behaves. It exists so that a new
+screen can be built without re-deciding anything: pick the layout from
+**Screen shapes**, the colour from **Tokens**, and the component from
+**Components**.
+
+The visual language is modelled on [Connecteam](https://connecteam.com)'s
+employee app — the same problem shape as ours: a person on their feet, phone in
+hand, who needs to see *the one thing happening now*, act on it in one tap
+(clock in), and only then browse. Its tokens were read from the live
+stylesheet (`assets/css/main.css`), not guessed. Where our needs differ —
+charts, dark mode, accessibility floors — we extend, and the extension is
+validated, never eyeballed.
+
+## 1. Principles
+
+1. **One job per screen.** A screen answers a single question. *My Schedule*
+   answers "what am I doing and when"; it does not also show season charts.
+   If a screen needs a second question answered, that is a second screen.
+2. **The action is the biggest thing on the screen.** Connecteam's whole app
+   funnels to one green *Clock in* button. Ours funnels to **Start training**.
+   Everything else is context around that button.
+3. **Thumb-first.** Primary navigation and the primary action sit in the bottom
+   third of the phone screen. Nothing needed mid-session lives in a top corner.
+4. **Progressive disclosure.** A day is a row → tap → a sheet with the sets →
+   tap → the full document page. Never show step 3 on screen 1.
+5. **The numbers stay honest.** Inherited from `metrics.js` and not negotiable
+   by design: nothing is estimated for a day with no log, `~` marks approximate
+   values, and a delta with no real baseline is replaced by prose. A design that
+   needs a fake number to look good is the wrong design.
+6. **Kids 11–13 read this.** Short labels, no jargon in UI chrome (swim jargon
+   in *content* is fine and correct — EN2, taper, IM), friendly empty states
+   that say what to do next.
+
+## 2. Tokens
+
+### 2.1 Brand
+
+Read from Connecteam's stylesheet, then assigned roles here.
+
+| Role | Light | Dark | Notes |
+|------|-------|------|-------|
+| `--brand` (ink / app bar) | `#201C44` | `#201C44` | their `--color-blue-darker`; 16.0:1 with white |
+| `--accent` (primary action) | `#1672C7` | `#6BB4FF` | see 2.4 — the bright blue can't carry white text |
+| `--accent-bright` (fills, chips) | `#2998FF` | `#2998FF` | their `--color-blue`; **decoration only** |
+| `--accent-quiet` (tint fill) | `#EAF5FF` | `#26224A` | their `--color-blue-lighter` |
+| `--highlight` (streaks, PBs) | `#FEC006` | `#FEC006` | their `--color-mustard`; carries `--brand` ink at 9.7:1 |
+| `--live` (clock running) | `#0E8F14` | `#89E58E` | their green, stepped to pass text contrast |
+
+Connecteam's own bright blue `#2998FF` is **2.99:1 on white and carries white
+text at 2.99:1** — it fails WCAG AA for both. It is kept for large fills, chart
+marks, and chips, and `--accent` is the darker `#1672C7` (4.92:1 with white)
+wherever text or a small icon must read. This is the one place we deliberately
+diverge from the source, and the reason is measured.
+
+### 2.2 Surfaces and text
+
+Navy-tinted neutrals, so the app reads as one family with the `#201C44` bar
+rather than a grey app with a blue hat.
+
+| Role | Light | Dark |
+|------|-------|------|
+| `--page` | `#F2F7FD` | `#181430` |
+| `--surface-1` (cards) | `#FFFFFF` | `#211D40` |
+| `--surface-2` (wells, rest days) | `#EAF0F8` | `#2A2650` |
+| `--text-primary` | `#201C44` (14.9:1) | `#FFFFFF` (16.0:1) |
+| `--text-secondary` | `#495057` (7.6:1) | `#B8C4D9` (9.1:1) |
+| `--text-muted` | `#436984` (5.4:1) | `#8E9BB5` (5.7:1) |
+| `--border` | `rgba(32,28,68,.10)` | `rgba(255,255,255,.14)` |
+
+Every text pair above clears 4.5:1 on its own surface. `--text-muted` is the
+floor — nothing lighter is allowed to carry text.
+
+### 2.3 Type
+
+| Role | Family | Size / weight |
+|------|--------|---------------|
+| Display (timer, hero figure) | Plus Jakarta Sans → system | 2.5–3rem / 650, `-.035em` |
+| Headings | Plus Jakarta Sans → system | h1 1.45rem, h2 1.1rem / 700 |
+| Body | Inter → system | 16px / 1.6 |
+| Labels, chips | Inter → system | .78rem / 600–700 |
+| Numerals in any metric | inherit + `tabular-nums` | — |
+
+Both families are declared with a full system fallback stack and **no webfont
+is loaded** — the site must work in a pool locker room on hotel wifi, and a
+FOIT on the timer screen is worse than a different sans. `"Noto Sans KR"` stays
+in the stack for the eventual Korean localisation.
+
+### 2.4 Shape, elevation, motion
+
+From Connecteam's `--tg-*` tokens, extended with a `--radius-lg` for our sheets:
+
+| Token | Value | Used by |
+|-------|-------|---------|
+| `--radius-sm` | 5px | chips, dots, meters |
+| `--radius-md` | 10px | buttons, inputs, calendar cells |
+| `--radius-lg` | 16px | cards, tiles |
+| `--radius-xl` | 30px | sheets, pills, FAB |
+| `--shadow-sm` | `0 10px 20px rgba(11,56,88,.10)` | cards, tiles |
+| `--shadow-md` | `0 15px 30px rgba(11,56,88,.15)` | sheets, sticky bars |
+| transitions | 100 / 250 / 400ms | fast / medium / slow |
+
+All motion is behind `@media (prefers-reduced-motion: reduce)`.
+
+### 2.5 Chart palette — do not restep by eye
+
+The categorical and sequential values are the **validated reference instance**
+from the `dataviz` skill, re-run against *this* guide's surfaces after the
+re-theme. Verbatim results:
+
+```
+light  #2a78d6,#eb6834,#1baf7a,#eda100,#e87ba4,#008300  on #ffffff
+  PASS lightness band · PASS chroma floor
+  PASS CVD worst adjacent ΔE 9.1 (protan) · PASS normal-vision ΔE 19.6
+  WARN contrast: aqua 2.82, yellow 2.17, magenta 2.69 → relief rule
+dark   #3987e5,#d95926,#199e70,#c98500,#d55181,#008300  on #181430
+  PASS all five checks, contrast all ≥ 3:1
+ordinal light  #86b6ef,#5598e7,#2a78d6,#184f95  on #ffffff  → PASS (light end 2.11:1)
+ordinal dark   #256abf,#3987e5,#6da7ec,#9ec5f4  on #181430  → PASS (light end 3.29:1)
+```
+
+Two consequences that are **requirements, not preferences**:
+
+- The light-mode WARN is legal only under the **relief rule**: every chart ships
+  visible direct labels *and* a server-rendered table twin. Removing either
+  makes the palette non-compliant.
+- The ordinal ramp is **four tokens** (`--seq-1` … `--seq-4`), because the heatmap
+  draws exactly four bins. The old five-step ramps FAILED the ordinal check —
+  light end 1.32:1, and a 0.049 ΔL gap in dark — and were replaced with the
+  passing four above. Token *n* is bin *n*: keeping the names positional is what
+  stops the mapping drifting into an unvalidated step, which is how the failing
+  `#cde2fb` end got drawn before.
+
+Brand colours are **not** chart colours. `--accent-bright` never encodes a
+series; if a chart needs a 7th hue, re-run
+`dataviz/scripts/validate_palette.js` — do not add one by hand.
+
+### 2.6 Status colours
+
+Status is never colour-only; every one pairs with a glyph or a word.
+
+| State | Light | Dark | Glyph |
+|-------|-------|------|-------|
+| Done / on target | `#0E8F14` (4.2:1) | `#89E58E` (10.4:1) | ✓ |
+| Partly done | `#FEC006` | `#FEDF82` | ~ |
+| Missed / over target | `#BE3A49` (5.0:1) | `#FF9E9E` (8.1:1) | ! |
+| Planned / upcoming | `--text-muted` | `--text-muted` | ○ |
+| Body flag (pain) | `#BE3A49` + left rule | same | ⚠ |
+
+## 3. Screen shapes
+
+### 3.1 The shell
+
+```
+mobile (<900px)                    desktop (≥900px)
+┌──────────────────────────┐       ┌────┬─────────────────────────┐
+│ 🏊 Jaei Kim ▾  ●0:42  ☾ │  bar  │    │ 🏊 Jaei Kim ▾ ●0:42 ☾  │
+├──────────────────────────┤       │ ▤  ├─────────────────────────┤
+│                          │       │ ◷  │                         │
+│         content          │       │ ✎  │        content          │
+│                          │       │ ▦  │      (max 1080px)       │
+│                          │       │ ⋯  │                         │
+├──────────────────────────┤       │    │                         │
+│  ▤    ◷    ✎    ▦    ⋯  │  tabs └────┴─────────────────────────┘
+└──────────────────────────┘         rail
+   Sched Timer Log Prog More         ● = live pip, only while running
+```
+
+- **App bar** — `--brand`, sticky, 56px. Athlete name (tap = switch athlete),
+  the live pip while the clock runs, theme toggle. No page title: the screen's
+  own `h1` carries that.
+- **Bottom tab bar** — 5 tabs max, icon + label, 56px + safe-area inset, fixed
+  bottom, `--surface-1` with a top border. Active tab: `--accent` icon + label
+  and a 3px top indicator. This is the primary nav on phones.
+- **Side rail** — the same 5 destinations at ≥900px, 76px wide, icon over label.
+- Tab set, left to right: **Schedule · Timer · Log · Progress · More**. Timer sits
+  second because it is the screen reached mid-session, with wet hands, and the
+  thumb should not have to travel past Log to get there. Season plan and Yearbook
+  live under *More* — they are browsed monthly, not daily, and a tab is too
+  expensive for them.
+- The tab bar and rail appear on every athlete page, including the document
+  pages, so `../` never becomes the only way back. The athlete list is the one
+  page with no tabs — there is no athlete selected yet to have a Schedule.
+
+### 3.2 Schedule (the home screen)
+
+Answers "what am I doing, when, and did I do it".
+
+```
+┌ Today, Wed 29 Jul ─────────────┐   ← "now" card, always first
+│ Swim · 60 min · EN2 threshold  │
+│ 3,000 m planned                │
+│ ┌────────────────────────────┐ │
+│ │      ▶  Start training     │ │   ← the one primary action
+│ └────────────────────────────┘ │
+└────────────────────────────────┘
+[ Week | Month ]        ‹ W31 ›       ← segmented + nav
+┌ calendar grid / week strip ────┐
+└────────────────────────────────┘
+Up next
+  Fri 31 Jul  Swim 45 min  ○
+  Sat 1 Aug   Dryland 30′  ○
+```
+
+Below *Up next* the screen ends with the **day detail** panel for the selected
+day: tapping any calendar cell (or an *Up next* card) swaps that panel in place,
+so plan and log are read side by side without leaving the screen. A document page
+links back as `index.html#day-<iso>` and the hash opens that day.
+
+Rules: the now-card is the only card with a filled primary button. A day with no
+session shows "Rest day" as content, never as an empty cell — rest is part of the
+plan. Three KPI tiles maximum here (sessions, distance, streak); the rest of the
+numbers are Progress's job.
+
+### 3.3 Timer
+
+Full-bleed, one number, two buttons. Nothing else — this screen is read at a
+glance from a pool deck with wet hands.
+
+```
+        Swim · 60 min planned
+             00:42:17            ← 3rem, tabular-nums, live region
+        started 6:02 PM
+   ┌──────────┐  ┌──────────┐
+   │  Pause   │  │   Finish │
+   └──────────┘  └──────────┘
+```
+
+Buttons are ≥48px tall and ≥120px wide. `Finish` is `--accent`; `Pause` is
+outline. While running, the app bar shows a `● live` pip so the state is
+visible from any screen.
+
+### 3.4 Log, Progress, More
+
+- **Log** — leads with today (written, or a prompt to write it), then the planned
+  days still missing a log, then every session reverse-chronologically. Each row
+  is date, type, clocked minutes, condition, distance, status badge; the row links
+  to the full log document.
+- **Progress** — the chart screen. Unchanged in content; charts inherit §2.5.
+- **More** — list rows first (Season plan, Yearbook, Switch athlete), then
+  personal bests, then Install. Theme lives in the app bar, not here — it is a
+  one-tap toggle, not a settings page.
+
+## 4. Components
+
+| Component | Rules |
+|-----------|-------|
+| **Button, primary** | `--accent` fill, white text, `--radius-md`, ≥44px tall, 600 weight. One per screen. |
+| **Button, secondary** | transparent fill, `--border` outline, `--text-primary`. |
+| **Button, danger/stop** | `#BE3A49` outline; filled only for an irreversible action. |
+| **FAB** | *Not built.* Reserved for *Start training* when the now-card scrolls off; the live pip in the app bar covers the same need at no layout cost, so add it only if the pip proves insufficient. |
+| **Card** | `--surface-1`, `--radius-lg`, `--shadow-sm`, 1px `--border`, 16–20px pad. |
+| **Session card** | Card + type badge + duration + distance + status; clock control when the date is today. |
+| **List row** | 56px min, label left, value/glyph right, whole row is the tap target. |
+| **Chip / badge** | `--radius-sm`, .75rem, 700. Filled = state; outline = metadata. |
+| **Segmented control** | `--surface-2` track, `--surface-1` active thumb + shadow, `aria-pressed`. |
+| **Sheet** | *Not built.* Day detail is an inline panel on Schedule instead: no focus trap to get wrong, it survives JS being off, and it prints. Revisit only if a screen needs to interrupt. |
+| **Clock** | State bulb + label, `tabular-nums` readout, meta line, and exactly the buttons the state allows (idle → Start; running → Pause + Finish; paused → Resume + Finish; done → the copy block). Never shows a disabled button. |
+| **KPI tile** | Label, value, optional meter/delta/sparkline. Delta obeys the honesty rules. |
+| **Timer display** | `tabular-nums`, `aria-live="polite"` on minute change only — not every second. |
+| **Empty state** | One sentence saying what to do, naming the skill that does it (`plan-week`, `training-log`). Never a bare "No data". |
+
+## 5. Accessibility floors
+
+Non-negotiable, and cheaper to keep than to retrofit:
+
+- Text ≥ 4.5:1, non-text/UI ≥ 3:1. `--accent-bright` never carries text.
+- Every tap target ≥ 44×44px, including calendar cells.
+- Keyboard: every control reachable and visibly focused. Calendar cells with a
+  session are real `<button>`s; empty ones are `<div>`s and are not focus stops.
+- Status is never colour-alone (§2.6).
+- Charts: direct labels + table twin (§2.5); the table is the fallback with JS
+  off, so no value is hover-only.
+- Timer announces at minute granularity; a per-second live region is
+  unusable with a screen reader.
+- `prefers-reduced-motion` disables all transitions.
+
+## 6. Implementation map
+
+| Concern | File |
+|---------|------|
+| Tokens + all app CSS | `web/lib/theme.js` |
+| App shell, tabs, rail, screens | `web/build.js` |
+| Cards, tiles, calendar, sheets | `web/lib/components.js` |
+| Chart drawing | `web/lib/chart-runtime.js` |
+| Clock (start/stop, localStorage) | `web/lib/clock.js` |
+| PWA manifest, service worker, icons | `web/lib/pwa.js` |
+
+Every link the builder emits is **relative** — Pages serves under `/<repo>/`.
+After any change here: `node web/build.js && node web/test/render-check.js &&
+node web/test/link-check.js`.

@@ -103,14 +103,38 @@ Korean swimmers use `2026` (calendar year).
 
 ---
 
-## 🌐 The website
+## 📱 The app
 
-Everything you write shows up on the website — your dashboard, your plans,
-your logs, your yearbook:
+Everything you write shows up in the app:
 
 **https://kyj5482.github.io/tutor.training/**
 
-It rebuilds automatically when anything is pushed to `main`.
+Five screens, one job each:
+
+| Screen | What it's for |
+|--------|---------------|
+| **Schedule** | Today's session with the Start button, and the calendar around it |
+| **Timer** | Start / pause / finish your training, big enough to read from the water |
+| **Log** | Every session you've written, and the ones still missing |
+| **Progress** | The long view — week, month, season, year over year |
+| **More** | Season plan, yearbook, personal bests, install |
+
+### Install it on your phone
+
+Open the link, then **Share → Add to Home Screen** (iPhone) or
+**menu → Install app** (Android). Installed, it opens instantly and the timer
+**keeps working with no signal** — which matters, because pool buildings eat wifi.
+
+### The training clock
+
+Tap **Start** when you get in the water and **Finish** when you get out. The
+time is kept on your phone, so it survives a locked screen or a reload.
+
+When you're done, tap **Copy for log** and paste the block into the
+`training-log` skill. That's what puts your real start time, end time, and
+minutes into `logs/<date>.md` — the app times it, the markdown file remembers it.
+
+The site rebuilds automatically when anything is pushed to `main`.
 (One-time setup for the repo owner: Settings → Pages → Deploy from a branch →
 `main` / `/docs`.)
 
@@ -133,4 +157,6 @@ the data format and site are designed so Korean can layer on top.
 - All your data is just markdown files in `data/athletes/` — you can read
   everything with any text editor. It's yours forever.
 - The site builder is one dependency-free script: `web/build.js`.
+- The look of the app — colours, spacing, screen shapes — is written down in
+  `web/DESIGN.md`, including why each colour was allowed.
 - The rules Claude follows live in `CLAUDE.md` and `.claude/skills/`.

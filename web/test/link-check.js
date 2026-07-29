@@ -45,10 +45,47 @@ for (const page of pages) {
   }
 }
 
-// Every athlete's five tabs must exist and cross-link.
-const NAV = ['index.html', 'calendar.html', 'progress.html', 'season.html', 'yearbook.html'];
-for (const d of new Set([...existing].filter(p => /^athletes\/[^/]+\/index\.html$/.test(p)).map(p => path.posix.dirname(p)))) {
+// Every athlete's five app destinations must exist — the tab bar links to all of
+// them from every screen, and the service worker precaches them by name.
+const NAV = ['index.html', 'timer.html', 'log.html', 'progress.html', 'more.html'];
+const athleteDirs = [...new Set([...existing].filter(p => /^athletes\/[^/]+\/index\.html$/.test(p)).map(p => path.posix.dirname(p)))];
+for (const d of athleteDirs) {
   for (const n of NAV) if (!existing.has(`${d}/${n}`)) problems.push(`${d} is missing tab page ${n}`);
+}
+// Season plan and Yearbook moved under More; they are still real pages.
+for (const d of athleteDirs) {
+  for (const n of ['season.html', 'yearbook.html']) {
+    if (!existing.has(`${d}/${n}`)) problems.push(`${d} is missing ${n} (linked from More)`);
+  }
+}
+
+// ---------- PWA assets ----------
+// An installable app is only installable if all four of these ship, and the
+// manifest/SW paths are the one place a relative path is written by hand.
+for (const f of ['manifest.webmanifest', 'sw.js', 'icons/icon.svg', 'icons/icon-maskable.svg']) {
+  if (!existing.has(f)) problems.push(`missing PWA asset ${f}`);
+}
+if (existing.has('manifest.webmanifest')) {
+  const mf = JSON.parse(fs.readFileSync(path.join(DIST, 'manifest.webmanifest'), 'utf8'));
+  for (const key of ['start_url', 'scope']) {
+    if (!String(mf[key]).startsWith('.')) problems.push(`manifest ${key} "${mf[key]}" is not relative (breaks under /<repo>/)`);
+  }
+  for (const ic of mf.icons || []) {
+    checked++;
+    if (!existing.has(ic.src)) problems.push(`manifest icon "${ic.src}" DOES NOT EXIST`);
+  }
+}
+if (existing.has('sw.js')) {
+  const sw = fs.readFileSync(path.join(DIST, 'sw.js'), 'utf8');
+  const shell = JSON.parse((sw.match(/var SHELL=(\[[^;]*\]);/) || [, '[]'])[1]);
+  if (!shell.length) problems.push('sw.js precaches nothing — the app would not work offline');
+  for (const u of shell) {
+    checked++;
+    if (u.startsWith('/')) { problems.push(`sw.js precaches ABSOLUTE "${u}"`); continue; }
+    const t = u.replace(/^\.\//, '');
+    if (t === '' || t.endsWith('/')) continue;         // './' is the directory index
+    if (!existing.has(t)) problems.push(`sw.js precaches "${u}" → ${t} DOES NOT EXIST`);
+  }
 }
 
 console.log(`checked ${checked} relative links across ${pages.length} pages`);

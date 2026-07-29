@@ -171,6 +171,17 @@ function parseLog(logFile) {
   const notes = bulletsUnder(body, /body|notes|컨디션/i);
   const painText = [body].join(' ');
   const painHit = PAIN_RE.test(painText) && !/no (shoulder )?(pain|issues?)|no pain|무통/i.test(painText.match(new RegExp(`[^.]*${PAIN_RE.source}[^.]*`, 'i'))?.[0] || '');
+  // Clock fields come from the in-app training clock, pasted into the log by the
+  // athlete (see web/lib/clock.js). They are the only measured duration we have —
+  // `session:` states what was planned, `duration_min` what actually happened —
+  // so when both exist the UI shows them side by side rather than picking one.
+  const clock = meta.clock_in || meta.duration_min ? {
+    in: meta.clock_in || null,
+    out: meta.clock_out || null,
+    minutes: meta.duration_min ? Number(meta.duration_min) : null,
+    pauses: meta.clock_pauses ? Number(meta.clock_pauses) : 0,
+    plannedMinutes: meta.planned_min ? Number(meta.planned_min) : null,
+  } : null;
   return {
     date, weekId: meta.week || D.isoWeekId(D.parseISO(date)),
     session: meta.session || '', planText: meta.plan || '',
@@ -178,6 +189,7 @@ function parseLog(logFile) {
     condition: meta.condition ? Number(meta.condition) : null,
     type: /dryland/i.test(meta.session || '') ? 'Dryland' : 'Swim',
     minutes: (String(meta.session || '').match(/(\d+)\s*min/i) || [, null])[1],
+    clock,
     reps, wentWell, toImprove, notes, pain: painHit,
   };
 }
@@ -202,7 +214,7 @@ function buildTimeline(seasons) {
         planned: [], log: null, plannedMeters: 0, loggedMeters: 0,
         plannedMinutes: 0, loggedMinutes: 0,
         byStroke: {}, byZone: {}, condition: null, completed: null, pain: false,
-        season: null,
+        clock: null, season: null,
       });
     }
     return days.get(date);
@@ -226,7 +238,10 @@ function buildTimeline(seasons) {
       d.condition = l.condition;
       d.completed = l.completed;
       d.pain = d.pain || l.pain;
-      d.loggedMinutes += Number(l.minutes || 0);
+      d.clock = l.clock;
+      // A clocked duration is measured; the `session:` line is what was intended.
+      // Prefer the measurement when there is one.
+      d.loggedMinutes += Number((l.clock && l.clock.minutes) || l.minutes || 0);
       if (l.completed === 'false') continue;
       // Prefer the plan's distance for that day (it includes warm-up/cool-down).
       const fromPlan = d.planned.reduce((a, p) => a + p.meters, 0);

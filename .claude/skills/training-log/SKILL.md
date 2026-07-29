@@ -14,6 +14,28 @@ Memory right after practice is the most accurate. Draw out what the athlete reme
 2. If there's a plan, start from it: "Today's plan was 8 x 100 Free @1:15 — how did it go?"
 3. If they trained on an unplanned day, log it anyway (mark plan as "unplanned session").
 
+## The training clock
+
+The web app has a start/stop clock (Timer tab). When it's finished it offers a
+**Copy for log** block that looks like this:
+
+```
+clock_in: 17:05
+clock_out: 18:12
+duration_min: 67
+clock_pauses: 1
+planned_min: 60
+```
+
+- **Ask for it once**, early and casually: "Did you use the timer? Paste the block if you have it."
+  If they say no, or they trained without the app, skip it — never block the log on this.
+- Paste those lines **verbatim into the frontmatter**. Do not recompute or round them: they are the
+  only *measured* duration in the whole system, while `session:` is only what was intended.
+- Don't ask them to type times by hand as a substitute. If there's no clock block, leave the fields
+  out entirely — a missing measurement is a gap, not a zero.
+- Reading it back, compare the two honestly and briefly: "67 minutes against a 60 minute plan —
+  you stayed in longer than you had to." A shorter session is not a failure; ask what cut it short.
+
 ## What to draw out
 
 1. **Completion**: did they finish the plan? If adjusted, what and why.
@@ -35,6 +57,11 @@ session: Swim 60 min (individual)
 plan: 8 x 100 Free @1:15 (EN3)
 completed: true          # true | partial | false
 condition: 4             # 1-5
+clock_in: 17:05          # from the app timer — omit all clock_* keys if it wasn't used
+clock_out: 18:12
+duration_min: 67
+clock_pauses: 1          # only if the clock was paused
+planned_min: 60
 ---
 
 ## Times I remember
@@ -61,6 +88,7 @@ condition: 4             # 1-5
 ## After saving
 
 - Call out the highlight of the day in one line (positive first).
+- If a clock block went in, say what it means in one line — actual vs planned minutes.
 - If it's the weekend or the week's sessions are done, suggest weekly feedback via `training-feedback`.
 - If the log mentions any pain signal (shoulder, knee...), tell them to talk to their
   coach and parents before the next session.
