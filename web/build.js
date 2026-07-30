@@ -12,6 +12,7 @@ const { CSS, THEME_JS, THEME_HEAD_JS } = require('./lib/theme');
 const { CHART_JS } = require('./lib/chart-runtime');
 const C = require('./lib/components');
 const { CLOCK_JS, clockWidget } = require('./lib/clock');
+const { planSteps, stepsPayload } = require('./lib/steps');
 const PWA = require('./lib/pwa');
 
 const ROOT = path.join(__dirname, '..');
@@ -224,9 +225,15 @@ function buildSchedule(a) {
   const upcoming = a.days.filter(d => d.date > TODAY && d.planned.length).slice(0, 4);
 
   const plannedMin = today ? today.planned.reduce((x, p) => x + (p.minutes || 0), 0) : 0;
+  // Today's plan as an ordered run. Schedule's clock carries the same payload as
+  // Timer's so the run can be started here, but the steps are *followed* on
+  // Timer — one screen, one job — so Start hands off there.
+  const plan = planSteps(today ? today.planned : []);
   const clock = clockWidget({
     slug: a.slug, date: TODAY, plannedMin: plannedMin || null,
     plannedLabel: plannedMin ? `${plannedMin} min planned` : 'Unplanned session',
+    steps: plan.steps.length ? stepsPayload(plan) : null,
+    planId: plan.id, goHref: plan.steps.length ? 'timer.html' : '',
   });
 
   // The now-card is the only card on the screen with a filled primary button.
@@ -239,6 +246,9 @@ function buildSchedule(a) {
       <p class="what">${today.planned.map(p => esc(p.type) + (p.meters ? ` · ${C.fmtMeters(p.meters)}` : '')).join(' + ')}</p>
       ${today.planned.map(p => p.note).filter(Boolean).length
         ? `<p class="muted" style="margin:.2em 0 0">${esc(today.planned.map(p => p.note).filter(Boolean).join(' · '))}</p>` : ''}
+      ${plan.steps.length
+        ? `<p class="muted" style="margin:.4em 0 0">${plan.steps.length} steps${plan.scaled ? '' : ` · about ${plan.totalEstMin} min`}${plan.multi ? ' across both sessions' : ''} — the timer walks you through them.</p>`
+        : ''}
       ${clock}
       <p class="muted" style="margin:14px 0 0"><a href="#day-${TODAY}">See today’s sets →</a></p>
     </div>`;
@@ -475,18 +485,43 @@ function buildTimer(a) {
     ? `${today.planned.map(p => esc(p.type)).join(' + ')}${plannedMin ? ` · ${plannedMin} min planned` : ''}${today.plannedMeters ? ` · ${C.fmtMeters(today.plannedMeters)}` : ''}`
     : 'No session planned for today — an unplanned session still counts.';
 
+  // The guided run: today's sets in order, each with a share of the planned
+  // minutes. This is the screen the athlete has open on the pool deck, so the
+  // current step sits inside the clock card rather than below it.
+  const plan = planSteps(today ? today.planned : []);
+  const hasSteps = plan.steps.length > 0;
+
   const stage = `<div class="timer-stage">
     <p class="muted" style="margin:0 0 4px">${esc(dowShort(TODAY))} ${esc(niceDate(TODAY))}</p>
     <p style="margin:0 0 10px;font-weight:600">${planLine}</p>
     ${clockWidget({
       slug: a.slug, date: TODAY, plannedMin: plannedMin || null,
       plannedLabel: plannedMin ? `${plannedMin} min planned` : '', big: true,
+      steps: hasSteps ? stepsPayload(plan) : null, planId: plan.id,
     })}
   </div>`;
 
-  const sets = today && today.planned.length
-    ? `<h2>Today’s sets</h2><div class="card">${today.planned.map(C.sessionBlock).join('')}</div>`
+  // The estimates are the plan's own minutes divided up, and the wording has to
+  // keep saying so — a kid reading "12 min" on a set should know it is a share of
+  // the 90 the plan asked for, not a rule somebody timed.
+  const estNote = hasSteps
+    ? (plan.scaled
+      ? `Each step's time is an estimate — your ${plan.plannedMin} planned minutes${plan.multi ? ' across both sessions' : ''}, split across the ${plan.steps.length} steps. They add up to ${plan.plannedMin} min.`
+      : `Each step's time is an estimate from the set itself (this day's plan has no total), and they add up to about ${plan.totalEstMin} min.`)
     : '';
+
+  const sets = hasSteps
+    ? `<h2>Today’s steps</h2>
+       <div class="card">
+         <p class="sub" style="margin:0 0 4px">${esc(estNote)} When a step's time runs out the
+           next one comes up by itself — if you are not done yet, tap
+           <strong>Still on step</strong> and the timer stays with you. That is what tells your
+           log which sets ran long.</p>
+         ${C.stepList(plan, { slug: a.slug, date: TODAY })}
+       </div>`
+    : today && today.planned.length
+      ? `<h2>Today’s sets</h2><div class="card">${today.planned.map(C.sessionBlock).join('')}</div>`
+      : '';
 
   // Clock records that already made it into a log file — the permanent ones.
   const clocked = a.days.filter(d => d.log && d.log.clock).slice(-8).reverse();
@@ -505,14 +540,17 @@ function buildTimer(a) {
     : '';
 
   const body = `<h1>Timer</h1>
-    <p class="sub">Tap start when you get in the water, finish when you get out. The time is
-      kept on this device, even offline.</p>
+    <p class="sub">${hasSteps
+      ? 'Tap start and follow the steps. The time is kept on this device, even offline.'
+      : 'Tap start when you get in the water, finish when you get out. The time is kept on this device, even offline.'}</p>
     ${stage}
     <div class="card">
       <h3>How this reaches your training log</h3>
       <ol class="tight" style="margin:6px 0 0">
         <li>Finish the session — the elapsed time is saved on this device.</li>
-        <li>Tap <strong>Copy for log</strong>.</li>
+        <li>Tap <strong>Copy for log</strong>.${hasSteps
+          ? ' It copies your total <em>and</em> a table of every step: what it was estimated at, what it actually took, and which ones you had to come back to.'
+          : ''}</li>
         <li>Run the <code>training-log</code> skill and paste it in. It goes into
           <code>logs/${esc(TODAY)}.md</code> and becomes part of your record.</li>
       </ol>

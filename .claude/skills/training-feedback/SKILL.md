@@ -30,6 +30,23 @@ encourage logging instead.
   propose a volume cut for next week.
 - **Pain signals come first**: if any log mentions pain, address it before any training advice.
 
+### Reading a guided run's step table
+
+Logs may carry `steps_behind` and a `## Step timing (from the app timer)` table (see
+`training-log`). This is the athlete's own record of which sets ran long, so it is unusually good
+material for feedback — use it, carefully:
+
+- **`Est` is not a target.** It's the plan's minutes divided across the sets, so a step over its
+  estimate is not a missed time the way a rep over its pace target is. Never grade against it.
+- **Look for the pattern, not the step.** One set over on one day is noise. The *same* set running
+  `behind` three sessions running is a real finding: either that set is too big for the time, or the
+  rest is drifting. Say which you think it is and put it in *carry into next week*.
+- If the whole session consistently runs long, the plan's session length is the thing to change —
+  that belongs in `plan-week`, not in a correction aimed at the athlete.
+- `rolled over` is not evidence of anything. Don't build a point on it.
+- Credit the honesty: tapping *Still on step* is self-observation, which is the habit this whole
+  product is for. Worth naming in *what went well* the first time it shows up.
+
 ## File format — `seasons/<season>/feedback/<YYYY-Www>.md`
 
 ```markdown

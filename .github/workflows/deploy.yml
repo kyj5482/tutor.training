@@ -34,6 +34,10 @@ jobs:
       # is checked too.
       - name: Check the training clock
         run: node web/test/clock-check.js
+      # The guided run shows a per-step time for every set; the split has to add
+      # up to the minutes the plan authored, and safety lines must never be timed.
+      - name: Check the step split
+        run: node web/test/steps-check.js
       - name: Commit docs/ back to main
         run: |
           git config user.name "github-actions[bot]"

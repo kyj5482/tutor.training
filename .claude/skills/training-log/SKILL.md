@@ -36,6 +36,31 @@ planned_min: 60
 - Reading it back, compare the two honestly and briefly: "67 minutes against a 60 minute plan —
   you stayed in longer than you had to." A shorter session is not a failure; ask what cut it short.
 
+### If they followed the steps (guided run)
+
+On a planned day the Timer walks them through the sets one at a time, and the copied block then
+also carries `steps_total` / `steps_confirmed` (plus `steps_behind`, `steps_missed` when they
+apply) and a `## Step timing (from the app timer)` table:
+
+```
+| # | Step | Est | Actual | Result |
+|---|------|-----|--------|--------|
+| 1 | Warm-up 600 choice, easy and long | 12:00 | 13:20 | over |
+| 2 | Main A 6 x 200 Free LCM @3:20 | 28:00 | 33:10 | behind |
+```
+
+- Paste the frontmatter keys and the whole table verbatim, keeping the table as its own section.
+  Don't retype the numbers into your own words in the file.
+- **`Est` is not a measurement** — it's the plan's minutes divided across the sets. Never present a
+  step as "5 minutes late" as if the estimate were a deadline. `Actual` is the measured part.
+- **`behind` is the useful one.** It means they tapped *Still on step* — they told the app that set
+  ran long. That's a self-observation worth a question: "Main A took 33 against an estimated 28 —
+  was that the rest, or were the 200s just hard today?" It goes in *what to improve* only if they
+  say it should.
+- **`rolled over`** means the clock moved on and they never confirmed the step. Don't record it as
+  done, and don't assume it was skipped either — just ask.
+- Lead with what the table shows going *right*: steps confirmed, anything at or under estimate.
+
 ## What to draw out
 
 1. **Completion**: did they finish the plan? If adjusted, what and why.
@@ -62,6 +87,9 @@ clock_out: 18:12
 duration_min: 67
 clock_pauses: 1          # only if the clock was paused
 planned_min: 60
+steps_total: 6           # guided-run keys — only when they followed the Timer's steps
+steps_confirmed: 5
+steps_behind: 1
 ---
 
 ## Times I remember

@@ -338,6 +338,73 @@ tbody tr:hover{background:var(--surface-2)}
 .timer-stage .state{justify-content:center}
 .timer-stage .btn-row{justify-content:center;max-width:420px;margin:18px auto 0}
 .timer-stage .copy-box{text-align:left}
+
+/* ---------- step runner (the current step, inside the clock card) ---------- */
+/* On Timer this is the biggest thing after the readout: it answers "what am I
+   doing right now", which is the whole reason the phone is out at the pool. */
+.runner{
+  margin:14px 0 0;padding:12px 14px;text-align:left;
+  background:var(--surface-2);border-radius:var(--radius-md);
+  border-left:3px solid var(--accent);
+}
+.runner .pos{
+  display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin:0;
+  font-size:.74rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;
+  color:var(--accent);
+}
+.runner .pos .left{
+  text-transform:none;letter-spacing:0;font-size:.8rem;color:var(--text-secondary);
+  font-variant-numeric:tabular-nums;text-align:right;
+}
+/* Over the estimate is information, not a failure — it gets the warning colour
+   and the word "over", never red and never a scolding. */
+.runner .pos .left.over{color:var(--text-primary);font-weight:700}
+.runner .lbl{margin:5px 0 0;font-weight:650;font-size:1.02rem;line-height:1.35}
+.runner .meter{margin:9px 0 5px;height:8px}
+.runner .meter>span.over{background:var(--warning)}
+.runner .nx{margin:0;font-size:.82rem;color:var(--text-muted)}
+.runner .mv{margin:8px 0 0;font-size:.86rem;font-weight:600}
+.runner .btn-row{margin:11px 0 0}
+.runner .btn.back{border-color:var(--warning);color:var(--text-primary)}
+.timer-stage .runner{margin:16px 0 0}
+
+/* ---------- step list (today's plan, in order) ---------- */
+.steplist{list-style:none;margin:10px 0 0;padding:0;counter-reset:none}
+.steplist li{
+  display:flex;gap:11px;align-items:flex-start;padding:11px 12px;margin:7px 0;
+  background:var(--surface-2);border-radius:var(--radius-md);
+  border-left:3px solid transparent;
+}
+.steplist li .n{
+  flex:none;width:23px;height:23px;border-radius:99px;background:var(--surface-1);
+  border:1px solid var(--border);font-size:.76rem;font-weight:700;
+  display:flex;align-items:center;justify-content:center;margin-top:1px;
+  font-variant-numeric:tabular-nums;
+}
+.steplist li .b{flex:1;min-width:0}
+.steplist li .t{display:block;font-size:.92rem;line-height:1.45}
+.steplist li .nt{display:block;font-size:.82rem;color:var(--text-muted);margin-top:2px}
+.steplist li .s{
+  display:block;margin-top:4px;font-size:.78rem;font-weight:700;
+  color:var(--text-muted);font-variant-numeric:tabular-nums;
+}
+.steplist li .s.good{color:var(--good-text)}
+.steplist li .s.warn{color:var(--text-primary)}
+/* Status is never colour-alone (DESIGN 2.6): a finished step swaps its number
+   for a tick, and the step in progress says "so far" in its own status line. */
+.steplist li.is-now{background:var(--accent-quiet);border-left-color:var(--accent)}
+.steplist li.is-now .n{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.steplist li.is-now .t{font-weight:650}
+.steplist li.is-done{opacity:.72}
+/* font-size:0 hides the digit the tick replaces; the ::before restores a size. */
+.steplist li.is-done .n{background:var(--surface-1);color:var(--good-text);font-size:0}
+.steplist li.is-done .n::before{content:"✓";font-size:.86rem}
+
+/* Session-wide instructions, below the steps. Not timed, so deliberately not
+   styled as one — no number chip, no estimate. */
+.steplist-notes{margin:12px 0 0;padding-left:1.15em;font-size:.86rem;color:var(--text-secondary)}
+.steplist-notes li{margin:4px 0}
+
 .copy-box{
   width:100%;min-height:104px;margin:10px 0 0;padding:10px 12px;
   background:var(--surface-2);color:var(--text-primary);
@@ -345,6 +412,9 @@ tbody tr:hover{background:var(--surface-2)}
   font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.8rem;line-height:1.5;
   resize:vertical;
 }
+/* A guided run's block carries the step table too, and a 104px box would show
+   the athlete four lines of a twenty-line paste. */
+.copy-box.tall{min-height:300px}
 
 /* ---------- meter ---------- */
 .meter{display:block;width:100%;height:10px;border-radius:99px;background:var(--surface-2);overflow:hidden;margin:8px 0 4px}

@@ -18,6 +18,28 @@ their own path and builds a self-feedback habit through records.
    `training-log` skill pastes into a log file, so the markdown stays the only permanent record.
    UI/UX and colour decisions live in `web/DESIGN.md` — read it before changing tokens or layout.
 
+### Guided run (the Timer's step-by-step mode)
+
+"Today" on Schedule answers *what* and *when*; on its own it never said what to actually do next.
+So the Timer follows the day the way a fitness app does: today's plan is split into an ordered list
+of steps (`web/lib/steps.js`), the current one is on screen with its time counting down, and when
+that time runs out the next step comes up by itself.
+
+- **Every step time is an estimate**, and the UI always says so. It is the minutes the plan itself
+  authored ("Swim 90 min"), divided across that session's sets by the best signal available —
+  an explicitly written "12 min" is **pinned** and never rescaled; otherwise reps × cycle time,
+  then distance, then an even share. The parts sum to the header total exactly, so the runner can
+  never contradict the plan. No total in the header → the UI says "about N min", not "N min".
+- **Running late is recorded, not punished.** The clock rolling on to the next step does not mean
+  the last one was done. If the athlete is still swimming, they tap *Still on step N* — the time is
+  handed back to the step they were really on and flagged `behind`. That flag is the point of the
+  feature: it is what tells them, in the log, which sets ran long.
+- A step the athlete ticks off is `confirmed`; one the clock walked past is only `rolled over`, and
+  the log block never reports the two as the same thing.
+- **Safety and coaching lines are never timed steps** ("Stop that set and tell your coach the same
+  day" must not become step 4 of 6 with a countdown). They render as session notes below the list,
+  and `steps-check.js` fails the build if one leaks into the run.
+
 ## Language policy
 
 **English is the default** for all user-facing text: skills, site, README, and generated data files.
@@ -56,6 +78,20 @@ and `planned_min`, pasted verbatim from the app's Timer screen. `duration_min` i
 **measured** duration in the system; `session:` is only what was intended, so the UI shows both
 rather than letting one replace the other. If the timer wasn't used, the keys are absent — never
 estimated.
+
+### Guided run fields (when the athlete followed the steps)
+
+The Timer walks the athlete through the day's sets one at a time (see **Guided run** below).
+When it was used, the pasted block also carries `steps_total`, `steps_confirmed`, and optionally
+`steps_behind` / `steps_missed`, plus a `## Step timing (from the app timer)` table of
+`# | Step | Est | Actual | Result`. Reading these:
+
+- **Est** is a share of the plan's own minutes, not a measurement. **Actual** is measured.
+- `Result` is one of `on est` / `faster` / `over` / `behind` / `rolled over` / `not done`.
+  `behind` means the athlete tapped *Still on step* — they told us that set ran long, which is the
+  most useful line in the table for `training-feedback`. `rolled over` means the clock moved on and
+  they never confirmed it, so it is **not** evidence the set was done.
+- Paste the table verbatim; the per-step actuals always sum to `duration_min`.
 
 ### profile.md format
 
@@ -99,7 +135,8 @@ node web/build.js                        # reads data/, writes static HTML to do
 TT_TODAY=2026-07-29 node web/build.js    # pin "today" — makes a build reproducible
 node web/test/render-check.js            # every chart draws marks at 320/640/1040px
 node web/test/link-check.js              # relative links, five app screens, PWA assets exist
-node web/test/clock-check.js             # the clock's elapsed/pause/log-block arithmetic
+node web/test/clock-check.js             # the clock's elapsed/pause/log-block + step-runner arithmetic
+node web/test/steps-check.js             # plan → steps: totals match the plan, safety lines never timed
 cd docs && python3 -m http.server 3111   # local preview
 ```
 
@@ -114,7 +151,8 @@ cd docs && python3 -m http.server 3111   # local preview
   | `web/lib/theme.js` | CSS custom properties + all app CSS; light/dark |
   | `web/lib/chart-runtime.js` | client-side SVG chart drawing (inlined into every page) |
   | `web/lib/components.js` | chart figures, KPI tiles, calendar grids, list rows, session cards, day detail |
-  | `web/lib/clock.js` | the training clock — widget markup + the localStorage stopwatch |
+  | `web/lib/clock.js` | the training clock — widget markup, the localStorage stopwatch, and the guided step runner |
+  | `web/lib/steps.js` | a planned session → an ordered list of steps with estimated minutes |
   | `web/lib/pwa.js` | manifest, icons, cache-first service worker, install prompt |
 
 - **Charts**: the runtime measures real container width and draws at device pixels — never a
@@ -126,7 +164,7 @@ cd docs && python3 -m http.server 3111   # local preview
   day `approx` and the UI prefixes `~` rather than inventing a discount; week-over-week compares
   this week *to date* against last week *up to the same weekday*; a delta with no real previous
   value is replaced by prose, never rendered as "↓100%".
-- All three tests run in CI before `docs/` is committed. **Run them after any web change** — they are
+- All four tests run in CI before `docs/` is committed. **Run them after any web change** — they are
   the only automated check (no headless browser is available in this environment; `clock-check.js`
   runs `CLOCK_JS` against a small stub of the browser globals it touches).
 - **Deploy**: GitHub Pages serves the `main` branch `/docs` folder. On push, the GitHub Actions

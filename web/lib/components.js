@@ -245,6 +245,45 @@ function sessionBlock(s) {
   </div>`;
 }
 
+// The day's plan as an ordered run list — the thing the athlete follows step by
+// step. It is server-rendered and readable with JS off (it is the plan, in
+// order, with an estimate on each line); the clock runtime then decorates the
+// rows it is on and has finished. `data-slug`/`data-date` are how the runtime
+// finds the list that belongs to a given clock.
+//
+// Every minute here is an ESTIMATE — a share of the session duration the plan
+// authored, never a measurement (see lib/steps.js). The heading says so once,
+// so the individual rows do not have to repeat it.
+function stepList(plan, { slug, date }) {
+  if (!plan || !plan.steps.length) return '';
+  const rows = plan.steps.map(s => `<li data-step="${s.i}">
+    <span class="n">${s.i + 1}</span>
+    <span class="b">
+      <span class="t">${s.label ? `<b>${inline(s.label)}</b> ` : ''}${inline(s.detail)}</span>
+      ${s.notes.length ? `<span class="nt">${s.notes.map(n => inline(n)).join(' · ')}</span>` : ''}
+      <span class="s" data-step-status data-est="est ${fmtClock(s.estSec)}">est ${fmtClock(s.estSec)}</span>
+    </span>
+  </li>`).join('');
+  // Session-level lines that are not steps — the safety rules especially. They
+  // belong to the whole session, not to one timed box, and dropping them because
+  // they are not steps would lose the very instructions that matter most.
+  const notes = plan.notes.length
+    ? `<ul class="steplist-notes">${plan.notes.map(n => `<li>${inline(n)}</li>`).join('')}</ul>`
+    : '';
+  return `<ol class="steplist" data-run-list data-slug="${esc(slug)}" data-date="${esc(date)}">${rows}</ol>${notes}`;
+}
+
+// m:ss, matching the clock's readout so the same duration never appears in two
+// different shapes on one screen.
+function fmtClock(sec) {
+  const s = Math.max(0, Math.round(sec));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const ss = s % 60;
+  const p = (n) => (n < 10 ? `0${n}` : `${n}`);
+  return h ? `${h}:${p(m)}:${p(ss)}` : `${m}:${p(ss)}`;
+}
+
 // What the in-app clock actually measured, next to what the plan asked for.
 // Neither replaces the other: `session:` is the intention, duration_min the fact.
 function clockFacts(c) {
@@ -258,7 +297,14 @@ function clockFacts(c) {
     c.minutes ? `${c.minutes} min in the water` : '',
     c.pauses ? `${c.pauses} pause${c.pauses > 1 ? 's' : ''}` : '',
   ].filter(Boolean).join(' · ');
-  return `<p class="status-line"><span class="badge accent">⏱ clock</span> ${esc(bits)} ${badge}</p>`;
+  // A guided run's step tally. "N ran long" is the athlete's own call, not a
+  // verdict from the estimates, so it is stated as a count and left at that —
+  // the log document itself carries the per-step table.
+  const s = c.steps;
+  const steps = s
+    ? `<span class="badge${s.behind ? ' warn' : ' good'}">${s.confirmed}/${s.total} steps${s.behind ? ` · ${s.behind} ran long` : ''}</span>`
+    : '';
+  return `<p class="status-line"><span class="badge accent">⏱ clock</span> ${esc(bits)} ${badge}${steps}</p>`;
 }
 
 function dayDetail(day, { todayISO, weekHref, logHref, clock = '' }) {
@@ -300,6 +346,6 @@ function dayDetail(day, { todayISO, weekHref, logHref, clock = '' }) {
 
 module.exports = {
   chart, hasData, tile, monthGrid, weekStrip, calLegend, dayDetail, sessionBlock,
-  sessionCard, row, rowList, clockFacts,
+  sessionCard, row, rowList, clockFacts, stepList, fmtClock,
   statusOf, fmtMeters, fmtPct, fmtCond, applyFmt, DOW, MON3,
 };

@@ -215,21 +215,56 @@ numbers are Progress's job.
 
 ### 3.3 Timer
 
-Full-bleed, one number, two buttons. Nothing else — this screen is read at a
-glance from a pool deck with wet hands.
+Read at a glance from a pool deck with wet hands. Unplanned days are one number
+and two buttons; a **planned** day is a guided run, because a bare stopwatch
+never answered "what do I do next".
 
 ```
-        Swim · 60 min planned
-             00:42:17            ← 3rem, tabular-nums, live region
-        started 6:02 PM
-   ┌──────────┐  ┌──────────┐
-   │  Pause   │  │   Finish │
-   └──────────┘  └──────────┘
+unplanned day                     planned day (guided run)
+                                  ┌────────────────────────────────┐
+    Swim · 60 min planned         │  Swim · 90 min planned         │
+         00:42:17   ← 3rem        │       00:42:17                 │
+    started 6:02 PM               │  started 6:02 PM               │
+ ┌──────────┐ ┌──────────┐        │ ┌────────────────────────────┐ │
+ │  Pause   │ │  Finish  │        │ │ STEP 3 OF 6   4:12 left of │ │  ← runner
+ └──────────┘ └──────────┘        │ │               28:00        │ │
+                                  │ │ Main A 6x200 Free @3:20    │ │
+                                  │ │ ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░       │ │
+                                  │ │ Next: Main B 6x50 Fly      │ │
+                                  │ │ ┌────────────┐ ┌─────────┐ │ │
+                                  │ │ │✓ Done—next │ │◀ Still  │ │ │
+                                  │ │ └────────────┘ └─────────┘ │ │
+                                  │ └────────────────────────────┘ │
+                                  │ ┌────────┐  ┌────────┐         │
+                                  │ │ Pause  │  │ Finish │         │
+                                  │ └────────┘  └────────┘         │
+                                  └────────────────────────────────┘
+                                  Today's steps  ← the full ordered list, the
+                                                   current row highlighted
 ```
 
-Buttons are ≥48px tall and ≥120px wide. `Finish` is `--accent`; `Pause` is
-outline. While running, the app bar shows a `● live` pip so the state is
-visible from any screen.
+Buttons are ≥48px tall and ≥120px wide. While running, the app bar shows a
+`● live` pip so the state is visible from any screen.
+
+Rules specific to the guided run:
+
+- **The step is the action, so it takes the primary.** During a run `Done — next
+  step` is the only filled button and `Finish` drops to the stop outline. Two
+  primaries side by side is a coin toss with wet hands, and finishing early by
+  accident costs the whole session's record.
+- `Still on step N` appears **only** when the clock advanced by itself. That is
+  the one moment the athlete needs to say "I wasn't done", and it is offered in
+  the warning outline, never red — running long is information, not a failure.
+- Over the estimate reads `2:14 over 28:00` with the meter in `--warning`. It
+  never turns red and never scolds.
+- The step list is server-rendered in plan order and readable with JS off; the
+  runtime only decorates the current and finished rows. `is-now` and `is-done`
+  pair their colour with a chip glyph, per §2.6.
+- Every step time is labelled an **estimate** (§ CLAUDE.md *Guided run*), and the
+  screen states once where those minutes come from. A measured number and a
+  derived one must never look alike.
+- Start on **Schedule** hands off to Timer rather than running the steps in the
+  now-card: one job per screen (§1.1), and Schedule's job is not mid-session.
 
 ### 3.4 Log, Progress, More
 
@@ -257,6 +292,8 @@ visible from any screen.
 | **Segmented control** | `--surface-2` track, `--surface-1` active thumb + shadow, `aria-pressed`. |
 | **Sheet** | *Not built.* Day detail is an inline panel on Schedule instead: no focus trap to get wrong, it survives JS being off, and it prints. Revisit only if a screen needs to interrupt. |
 | **Clock** | State bulb + label, `tabular-nums` readout, meta line, and exactly the buttons the state allows (idle → Start; running → Pause + Finish; paused → Resume + Finish; done → the copy block). Never shows a disabled button. |
+| **Step runner** | Lives inside the clock card: position (`Step 3 of 6`), time left against the estimate, the step text, a meter, the next step, and the step controls. Hidden until a run is live — with no run there is no "current step", only the plan. |
+| **Step list** | Ordered, one row per step: number chip, set text, its coaching notes, and an estimate that becomes `actual · result` once run. Not-timed session lines (safety rules) render below the list as plain notes, never as rows. |
 | **KPI tile** | Label, value, optional meter/delta/sparkline. Delta obeys the honesty rules. |
 | **Timer display** | `tabular-nums`, `aria-live="polite"` on minute change only — not every second. |
 | **Empty state** | One sentence saying what to do, naming the skill that does it (`plan-week`, `training-log`). Never a bare "No data". |
@@ -284,9 +321,11 @@ Non-negotiable, and cheaper to keep than to retrofit:
 | App shell, tabs, rail, screens | `web/build.js` |
 | Cards, tiles, calendar, sheets | `web/lib/components.js` |
 | Chart drawing | `web/lib/chart-runtime.js` |
-| Clock (start/stop, localStorage) | `web/lib/clock.js` |
+| Clock (start/stop, localStorage) + step runner | `web/lib/clock.js` |
+| Plan → ordered steps with estimated minutes | `web/lib/steps.js` |
 | PWA manifest, service worker, icons | `web/lib/pwa.js` |
 
 Every link the builder emits is **relative** — Pages serves under `/<repo>/`.
 After any change here: `node web/build.js && node web/test/render-check.js &&
-node web/test/link-check.js`.
+node web/test/link-check.js && node web/test/clock-check.js &&
+node web/test/steps-check.js`.

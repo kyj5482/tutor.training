@@ -175,12 +175,21 @@ function parseLog(logFile) {
   // athlete (see web/lib/clock.js). They are the only measured duration we have —
   // `session:` states what was planned, `duration_min` what actually happened —
   // so when both exist the UI shows them side by side rather than picking one.
+  // The steps_* keys come from the Timer's guided run. `behind` is the count of
+  // sets the athlete told the app ran long (they tapped "Still on step"), which
+  // is the one number here that reflects a judgement they made themselves.
   const clock = meta.clock_in || meta.duration_min ? {
     in: meta.clock_in || null,
     out: meta.clock_out || null,
     minutes: meta.duration_min ? Number(meta.duration_min) : null,
     pauses: meta.clock_pauses ? Number(meta.clock_pauses) : 0,
     plannedMinutes: meta.planned_min ? Number(meta.planned_min) : null,
+    steps: meta.steps_total ? {
+      total: Number(meta.steps_total),
+      confirmed: meta.steps_confirmed ? Number(meta.steps_confirmed) : 0,
+      behind: meta.steps_behind ? Number(meta.steps_behind) : 0,
+      missed: meta.steps_missed ? Number(meta.steps_missed) : 0,
+    } : null,
   } : null;
   return {
     date, weekId: meta.week || D.isoWeekId(D.parseISO(date)),
