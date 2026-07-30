@@ -528,128 +528,64 @@ footer{text-align:center;color:var(--text-muted);font-size:.78rem;padding:22px 1
     <div class="kpi-row">
     <div class="tile">
     <span class="label">Last session</span>
-    <span class="value">1,900 m</span>
-    <span class="delta up"><span class="arrow" aria-hidden="true">↑</span> 15% <span class="muted">vs Jul 21</span></span><span class="delta muted">logged Jul 25</span>
+    <span class="value">–</span>
+    <span class="delta muted">no sessions logged yet</span>
   </div>
     <div class="tile">
     <span class="label">This week so far</span>
     <span class="value">0 m</span>
-    <span class="delta muted">nothing logged yet this week</span><span class="delta muted">last week finished on 3,550 m</span><figure class="chart spark" data-chart='{&quot;type&quot;:&quot;spark&quot;,&quot;height&quot;:30,&quot;values&quot;:[0,0,0,0,0,0,0,0,0,0,3550,0]}'>
+    <span class="delta muted">nothing logged yet this week</span><figure class="chart spark" data-chart='{&quot;type&quot;:&quot;spark&quot;,&quot;height&quot;:30,&quot;values&quot;:[0,0,0,0,0,0,0,0,0,0,0,0]}'>
         <svg class="viz" role="img" aria-label="This week so far trend, last 12 periods"></svg></figure>
   </div>
     <div class="tile">
     <span class="label">Month to date</span>
-    <span class="value">3,550 m</span>
-    <span class="delta muted">first month with logs</span><figure class="chart spark" data-chart='{&quot;type&quot;:&quot;spark&quot;,&quot;height&quot;:30,&quot;values&quot;:[0,0,0,0,0,0,0,0,0,0,0,3550]}'>
+    <span class="value">0 m</span>
+    <span class="delta muted">first month with logs</span><figure class="chart spark" data-chart='{&quot;type&quot;:&quot;spark&quot;,&quot;height&quot;:30,&quot;values&quot;:[0,0,0,0,0,0,0,0,0,0,0,0]}'>
         <svg class="viz" role="img" aria-label="Month to date trend, last 12 periods"></svg></figure>
   </div>
     <div class="tile">
     <span class="label">Last 30 days</span>
-    <span class="value">3,550 m</span>
+    <span class="value">0 m</span>
     <span class="delta muted">no data from a year ago yet — this becomes your year-over-year baseline</span>
   </div>
     <div class="tile">
     <span class="label">Season to date</span>
-    <span class="value">3,550 m</span>
-    <span class="delta muted">2 sessions · 2 training days</span>
+    <span class="value">0 m</span>
+    <span class="delta muted">0 sessions · 0 training days</span>
   </div></div>
     <h2>Volume over time</h2>
-    <div class="card"><figure class="chart" data-chart='{&quot;height&quot;:240,&quot;type&quot;:&quot;columns&quot;,&quot;fmt&quot;:&quot;m&quot;,&quot;tickFmt&quot;:&quot;mShort&quot;,&quot;x&quot;:[&quot;May&quot;,&quot;Jun&quot;,&quot;Jul&quot;],&quot;xFull&quot;:[&quot;2026-05&quot;,&quot;2026-06&quot;,&quot;2026-07&quot;],&quot;series&quot;:[{&quot;name&quot;:&quot;Logged&quot;,&quot;values&quot;:[0,0,3550],&quot;slot&quot;:1,&quot;dim&quot;:[false,false,true]}],&quot;extra&quot;:[[{&quot;name&quot;:&quot;sessions&quot;,&quot;value&quot;:&quot;0&quot;}],[{&quot;name&quot;:&quot;sessions&quot;,&quot;value&quot;:&quot;0&quot;}],[{&quot;name&quot;:&quot;sessions&quot;,&quot;value&quot;:&quot;2&quot;}]]}'>
-    <div class="card-head">
-      <h3>Distance by month, last 3 months</h3>
-      <button class="table-toggle" data-table-for="tbl-1" hidden>Table view</button>
-    </div>
+    <div class="card"><figure class="chart"><div class="card-head"><h3>Distance by month, last 3 months</h3></div>
     <p class="card-note">Each bar is what you logged that month. The current month is still filling up, so its bar is lighter.</p>
+    <p class="empty">No logged sessions yet. Every log you write adds to a bar here.</p></figure></div>
     
-    <div><svg class="viz" role="img" aria-label="Distance by month, last 3 months"></svg></div>
-    <div class="table-wrap chart-table" id="tbl-1"><table><caption class="visually-hidden">Distance by month, last 3 months</caption>
-        <thead><tr><th>Month</th><th class="num">Distance</th><th class="num">Sessions</th><th class="num">Avg condition</th></tr></thead>
-        <tbody><tr><td>2026-05</td><td class="num">0 m</td><td class="num">0</td><td class="num">–</td></tr><tr><td>2026-06</td><td class="num">0 m</td><td class="num">0</td><td class="num">–</td></tr><tr><td>2026-07</td><td class="num">3,550 m</td><td class="num">2</td><td class="num">3.5/5</td></tr></tbody></table></div>
-  </figure></div>
-    <h2>What you actually trained</h2><div class="card"><figure class="chart" data-chart='{&quot;type&quot;:&quot;stack&quot;,&quot;fmt&quot;:&quot;m&quot;,&quot;rows&quot;:[{&quot;label&quot;:&quot;This month&quot;,&quot;segments&quot;:[{&quot;name&quot;:&quot;Free&quot;,&quot;value&quot;:1600,&quot;slot&quot;:1,&quot;onDark&quot;:true},{&quot;name&quot;:&quot;Back&quot;,&quot;value&quot;:50,&quot;slot&quot;:2,&quot;onDark&quot;:true},{&quot;name&quot;:&quot;Drill/Other&quot;,&quot;value&quot;:1900,&quot;slot&quot;:6,&quot;onDark&quot;:true}]},{&quot;label&quot;:&quot;Season&quot;,&quot;segments&quot;:[{&quot;name&quot;:&quot;Free&quot;,&quot;value&quot;:1600,&quot;slot&quot;:1,&quot;onDark&quot;:true},{&quot;name&quot;:&quot;Back&quot;,&quot;value&quot;:50,&quot;slot&quot;:2,&quot;onDark&quot;:true},{&quot;name&quot;:&quot;Drill/Other&quot;,&quot;value&quot;:1900,&quot;slot&quot;:6,&quot;onDark&quot;:true}]}]}'>
-    <div class="card-head">
-      <h3>Where the distance went, by stroke</h3>
-      <button class="table-toggle" data-table-for="tbl-2" hidden>Table view</button>
-    </div>
-    <p class="card-note">Cumulative over the season, this month, and this week — so you can see whether a weak stroke is actually getting time.</p>
-    <div class="legend"><span class="item"><span class="swatch" style="background:var(--series-1)"></span>Free</span><span class="item"><span class="swatch" style="background:var(--series-2)"></span>Back</span><span class="item"><span class="swatch" style="background:var(--series-6)"></span>Drill/Other</span></div>
-    <div><svg class="viz" role="img" aria-label="Where the distance went, by stroke"></svg></div>
-    <div class="table-wrap chart-table" id="tbl-2"><table><caption class="visually-hidden">Where the distance went, by stroke</caption>
-        <thead><tr><th>Period</th><th class="num">Free</th><th class="num">Back</th><th class="num">Drill/Other</th><th class="num">Total</th></tr></thead>
-        <tbody><tr><td>This week</td><td class="num">0 m</td><td class="num">0 m</td><td class="num">0 m</td><td class="num">0 m</td></tr><tr><td>This month</td><td class="num">1,600 m</td><td class="num">50 m</td><td class="num">1,900 m</td><td class="num">3,550 m</td></tr><tr><td>Season</td><td class="num">1,600 m</td><td class="num">50 m</td><td class="num">1,900 m</td><td class="num">3,550 m</td></tr></tbody></table></div>
-  </figure></div>
-    <div class="card"><figure class="chart" data-chart='{&quot;type&quot;:&quot;stack&quot;,&quot;fmt&quot;:&quot;m&quot;,&quot;rows&quot;:[{&quot;label&quot;:&quot;This month&quot;,&quot;segments&quot;:[{&quot;name&quot;:&quot;EN2&quot;,&quot;value&quot;:600,&quot;slot&quot;:2,&quot;onDark&quot;:true},{&quot;name&quot;:&quot;EN3&quot;,&quot;value&quot;:800,&quot;slot&quot;:3,&quot;onDark&quot;:true},{&quot;name&quot;:&quot;SP&quot;,&quot;value&quot;:200,&quot;slot&quot;:4,&quot;onDark&quot;:true}]},{&quot;label&quot;:&quot;Season&quot;,&quot;segments&quot;:[{&quot;name&quot;:&quot;EN2&quot;,&quot;value&quot;:600,&quot;slot&quot;:2,&quot;onDark&quot;:true},{&quot;name&quot;:&quot;EN3&quot;,&quot;value&quot;:800,&quot;slot&quot;:3,&quot;onDark&quot;:true},{&quot;name&quot;:&quot;SP&quot;,&quot;value&quot;:200,&quot;slot&quot;:4,&quot;onDark&quot;:true}]}]}'>
-    <div class="card-head">
-      <h3>Training zones</h3>
-      <button class="table-toggle" data-table-for="tbl-3" hidden>Table view</button>
-    </div>
-    <p class="card-note">EN1 aerobic · EN2 threshold · EN3 race pace · SP sprint. Only distance from sets that named a zone.</p>
-    <div class="legend"><span class="item"><span class="swatch" style="background:var(--series-2)"></span>EN2</span><span class="item"><span class="swatch" style="background:var(--series-3)"></span>EN3</span><span class="item"><span class="swatch" style="background:var(--series-4)"></span>SP</span></div>
-    <div><svg class="viz" role="img" aria-label="Training zones"></svg></div>
-    <div class="table-wrap chart-table" id="tbl-3"><table><caption class="visually-hidden">Training zones</caption>
-        <thead><tr><th>Period</th><th class="num">EN2</th><th class="num">EN3</th><th class="num">SP</th><th class="num">Total</th></tr></thead>
-        <tbody><tr><td>This week</td><td class="num">0 m</td><td class="num">0 m</td><td class="num">0 m</td><td class="num">0 m</td></tr><tr><td>This month</td><td class="num">600 m</td><td class="num">800 m</td><td class="num">200 m</td><td class="num">1,600 m</td></tr><tr><td>Season</td><td class="num">600 m</td><td class="num">800 m</td><td class="num">200 m</td><td class="num">1,600 m</td></tr></tbody></table></div>
-  </figure></div>
+    
     <h2>Keeping the promise</h2>
-    <div class="card"><figure class="chart" data-chart='{&quot;height&quot;:220,&quot;type&quot;:&quot;columns&quot;,&quot;fmt&quot;:&quot;int&quot;,&quot;x&quot;:[&quot;W28&quot;,&quot;W29&quot;,&quot;W30&quot;,&quot;W31&quot;],&quot;xFull&quot;:[&quot;2026-W28 · Jul 6–Jul 12&quot;,&quot;2026-W29 · Jul 13–Jul 19&quot;,&quot;2026-W30 · Jul 20–Jul 26&quot;,&quot;2026-W31 · Jul 27–Aug 2&quot;],&quot;series&quot;:[{&quot;name&quot;:&quot;Logged&quot;,&quot;values&quot;:[0,0,2,0],&quot;slot&quot;:1},{&quot;name&quot;:&quot;Planned&quot;,&quot;values&quot;:[0,0,3,3],&quot;color&quot;:&quot;var(--deemph)&quot;}]}'>
+    <div class="card"><figure class="chart" data-chart='{&quot;height&quot;:220,&quot;type&quot;:&quot;columns&quot;,&quot;fmt&quot;:&quot;int&quot;,&quot;x&quot;:[&quot;W28&quot;,&quot;W29&quot;,&quot;W30&quot;,&quot;W31&quot;],&quot;xFull&quot;:[&quot;2026-W28 · Jul 6–Jul 12&quot;,&quot;2026-W29 · Jul 13–Jul 19&quot;,&quot;2026-W30 · Jul 20–Jul 26&quot;,&quot;2026-W31 · Jul 27–Aug 2&quot;],&quot;series&quot;:[{&quot;name&quot;:&quot;Logged&quot;,&quot;values&quot;:[0,0,0,0],&quot;slot&quot;:1},{&quot;name&quot;:&quot;Planned&quot;,&quot;values&quot;:[0,0,0,3],&quot;color&quot;:&quot;var(--deemph)&quot;}]}'>
     <div class="card-head">
       <h3>Sessions logged vs planned, last 4 weeks</h3>
-      <button class="table-toggle" data-table-for="tbl-4" hidden>Table view</button>
+      <button class="table-toggle" data-table-for="tbl-1" hidden>Table view</button>
     </div>
     <p class="card-note">The habit metric. Logging a session you cut short still counts — an honest log is what makes every other number here true.</p>
     <div class="legend"><span class="item"><span class="swatch" style="background:var(--series-1)"></span>Logged</span><span class="item"><span class="swatch" style="background:var(--deemph)"></span>Planned</span></div>
     <div><svg class="viz" role="img" aria-label="Sessions logged vs planned, last 4 weeks"></svg></div>
-    <div class="table-wrap chart-table" id="tbl-4"><table><caption class="visually-hidden">Sessions logged vs planned, last 4 weeks</caption>
+    <div class="table-wrap chart-table" id="tbl-1"><table><caption class="visually-hidden">Sessions logged vs planned, last 4 weeks</caption>
         <thead><tr><th>Week</th><th class="num">Logged</th><th class="num">Planned</th></tr></thead>
-        <tbody><tr><td>2026-W28</td><td class="num">0</td><td class="num">0</td></tr><tr><td>2026-W29</td><td class="num">0</td><td class="num">0</td></tr><tr><td>2026-W30</td><td class="num">2</td><td class="num">3</td></tr><tr><td>2026-W31</td><td class="num">0</td><td class="num">3</td></tr></tbody></table></div>
+        <tbody><tr><td>2026-W28</td><td class="num">0</td><td class="num">0</td></tr><tr><td>2026-W29</td><td class="num">0</td><td class="num">0</td></tr><tr><td>2026-W30</td><td class="num">0</td><td class="num">0</td></tr><tr><td>2026-W31</td><td class="num">0</td><td class="num">3</td></tr></tbody></table></div>
   </figure></div>
     <h2>Consistency</h2>
-  <div class="card"><figure class="chart" data-chart='{&quot;type&quot;:&quot;heat&quot;,&quot;fmt&quot;:&quot;m&quot;,&quot;dow&quot;:[&quot;Mon&quot;,&quot;Tue&quot;,&quot;Wed&quot;,&quot;Thu&quot;,&quot;Fri&quot;,&quot;Sat&quot;,&quot;Sun&quot;],&quot;rows&quot;:[{&quot;label&quot;:&quot;W28&quot;,&quot;cells&quot;:[{&quot;label&quot;:&quot;2026-07-06 · rest&quot;,&quot;value&quot;:0,&quot;planned&quot;:false,&quot;logged&quot;:false},{&quot;label&quot;:&quot;2026-07-07 · rest&quot;,&quot;value&quot;:0,&quot;planned&quot;:false,&quot;logged&quot;:false},{&quot;label&quot;:&quot;2026-07-08 · rest&quot;,&quot;value&quot;:0,&quot;planned&quot;:false,&quot;logged&quot;:false},{&quot;label&quot;:&quot;2026-07-09 · rest&quot;,&quot;value&quot;:0,&quot;planned&quot;:false,&quot;logged&quot;:false},{&quot;label&quot;:&quot;2026-07-10 · rest&quot;,&quot;value&quot;:0,&quot;planned&quot;:false,&quot;logged&quot;:false},{&quot;label&quot;:&quot;2026-07-11 · rest&quot;,&quot;value&quot;:0,&quot;planned&quot;:false,&quot;logged&quot;:false},{&quot;label&quot;:&quot;2026-07-12 · rest&quot;,&quot;value&quot;:0,&quot;planned&quot;:false,&quot;logged&quot;:false}]},{&quot;label&quot;:&quot;W29&quot;,&quot;cells&quot;:[{&quot;label&quot;:&quot;2026-07-13 · rest&quot;,&quot;value&quot;:0,&quot;planned&quot;:false,&quot;logged&quot;:false},{&quot;label&quot;:&quot;2026-07-14 · rest&quot;,&quot;value&quot;:0,&quot;planned&quot;:false,&quot;logged&quot;:false},{&quot;label&quot;:&quot;2026-07-15 · rest&quot;,&quot;value&quot;:0,&quot;planned&quot;:false,&quot;logged&quot;:false},{&quot;label&quot;:&quot;2026-07-16 · rest&quot;,&quot;value&quot;:0,&quot;planned&quot;:false,&quot;logged&quot;:false},{&quot;label&quot;:&quot;2026-07-17 · rest&quot;,&quot;value&quot;:0,&quot;planned&quot;:false,&quot;logged&quot;:false},{&quot;label&quot;:&quot;2026-07-18 · rest&quot;,&quot;value&quot;:0,&quot;planned&quot;:false,&quot;logged&quot;:false},{&quot;label&quot;:&quot;2026-07-19 · rest&quot;,&quot;value&quot;:0,&quot;planned&quot;:false,&quot;logged&quot;:false}]},{&quot;label&quot;:&quot;W30&quot;,&quot;cells&quot;:[{&quot;label&quot;:&quot;2026-07-20 · rest&quot;,&quot;value&quot;:0,&quot;planned&quot;:false,&quot;logged&quot;:false},{&quot;label&quot;:&quot;2026-07-21 · Tue&quot;,&quot;value&quot;:1650,&quot;planned&quot;:true,&quot;logged&quot;:true},{&quot;label&quot;:&quot;2026-07-22 · rest&quot;,&quot;value&quot;:0,&quot;planned&quot;:false,&quot;logged&quot;:false},{&quot;label&quot;:&quot;2026-07-23 · Thu&quot;,&quot;value&quot;:0,&quot;planned&quot;:true,&quot;logged&quot;:false},{&quot;label&quot;:&quot;2026-07-24 · rest&quot;,&quot;value&quot;:0,&quot;planned&quot;:false,&quot;logged&quot;:false},{&quot;label&quot;:&quot;2026-07-25 · Sat&quot;,&quot;value&quot;:1900,&quot;planned&quot;:true,&quot;logged&quot;:true},{&quot;label&quot;:&quot;2026-07-26 · rest&quot;,&quot;value&quot;:0,&quot;planned&quot;:false,&quot;logged&quot;:false}]},{&quot;label&quot;:&quot;W31&quot;,&quot;cells&quot;:[{&quot;label&quot;:&quot;2026-07-27 · rest&quot;,&quot;value&quot;:0,&quot;planned&quot;:false,&quot;logged&quot;:false},{&quot;label&quot;:&quot;2026-07-28 · Tue&quot;,&quot;value&quot;:0,&quot;planned&quot;:true,&quot;logged&quot;:false},{&quot;label&quot;:&quot;2026-07-29 · rest&quot;,&quot;value&quot;:0,&quot;planned&quot;:false,&quot;logged&quot;:false},{&quot;label&quot;:&quot;2026-07-30 · Thu&quot;,&quot;value&quot;:0,&quot;planned&quot;:true,&quot;logged&quot;:false},{&quot;label&quot;:&quot;2026-07-31 · rest&quot;,&quot;value&quot;:0,&quot;planned&quot;:false,&quot;logged&quot;:false},{&quot;label&quot;:&quot;2026-08-01 · Sat&quot;,&quot;value&quot;:0,&quot;planned&quot;:true,&quot;logged&quot;:false},{&quot;label&quot;:&quot;2026-08-02 · rest&quot;,&quot;value&quot;:0,&quot;planned&quot;:false,&quot;logged&quot;:false}]}]}'>
-    <div class="card-head">
-      <h3>Training days, last 4 weeks</h3>
-      <button class="table-toggle" data-table-for="tbl-7" hidden>Table view</button>
-    </div>
+  <div class="card"><figure class="chart"><div class="card-head"><h3>Training days, last 4 weeks</h3></div>
     <p class="card-note">Darker = longer session. A dot marks a planned day with no log yet.</p>
-    
-    <div><svg class="viz" role="img" aria-label="Training days, last 4 weeks"></svg></div>
-    <div class="table-wrap chart-table" id="tbl-7"><table><caption class="visually-hidden">Training days, last 4 weeks</caption>
-        <thead><tr><th>Week</th><th class="num">Days logged</th><th class="num">Distance</th><th class="num">Sessions planned</th></tr></thead>
-        <tbody><tr><td>2026-W28</td><td class="num">0</td><td class="num">0 m</td><td class="num">0</td></tr><tr><td>2026-W29</td><td class="num">0</td><td class="num">0 m</td><td class="num">0</td></tr><tr><td>2026-W30</td><td class="num">2</td><td class="num">3,550 m</td><td class="num">3</td></tr><tr><td>2026-W31</td><td class="num">0</td><td class="num">0 m</td><td class="num">3</td></tr></tbody></table></div>
-  </figure>
-  <p class="muted" style="margin-top:12px">2 training days in the last 4 weeks · 1 week in a row with at least one session.</p>
+    <p class="empty">No training days logged yet. One logged session lights up one square.</p></figure>
+  <p class="muted" style="margin-top:12px">0 training days in the last 4 weeks · 0 weeks in a row with at least one session.</p>
   </div>
-    <h2>Are the times moving?</h2><div class="card"><figure class="chart" data-chart='{&quot;height&quot;:250,&quot;type&quot;:&quot;line&quot;,&quot;fmt&quot;:&quot;time&quot;,&quot;x&quot;:[&quot;Jul 21&quot;,&quot;Jul 21&quot;,&quot;Jul 21&quot;],&quot;xFull&quot;:[&quot;2026-07-21 · 100 Free #1&quot;,&quot;2026-07-21 · 100 Free #5&quot;,&quot;2026-07-21 · 100 Free #8&quot;],&quot;baseline&quot;:72,&quot;baselineLabel&quot;:&quot;target 1:12.00&quot;,&quot;series&quot;:[{&quot;name&quot;:&quot;100 Free&quot;,&quot;values&quot;:[70.4,74.1,71.5],&quot;slot&quot;:1}],&quot;extra&quot;:[[{&quot;name&quot;:&quot;went out too fast&quot;,&quot;value&quot;:&quot;&quot;}],[{&quot;name&quot;:&quot;hardest one&quot;,&quot;value&quot;:&quot;&quot;}],[{&quot;name&quot;:&quot;finished strong&quot;,&quot;value&quot;:&quot;&quot;}]]}'>
-    <div class="card-head">
-      <h3>100 Free — practice times</h3>
-      <button class="table-toggle" data-table-for="tbl-5" hidden>Table view</button>
-    </div>
-    <p class="card-note">Lower is faster. The line is what you actually swam; the flat rule is the target from your PB.</p>
     
-    <div><svg class="viz" role="img" aria-label="100 Free — practice times"></svg></div>
-    <div class="table-wrap chart-table" id="tbl-5"><table><caption class="visually-hidden">100 Free — practice times</caption>
-        <thead><tr><th>Date</th><th class="num">Rep</th><th class="num">Target</th><th class="num">Actual</th><th class="num">Note</th></tr></thead>
-        <tbody><tr><td>2026-07-21</td><td class="num">100 Free #1</td><td class="num">1:12.00</td><td class="num">1:10.40</td><td class="num">went out too fast</td></tr><tr><td>2026-07-21</td><td class="num">100 Free #5</td><td class="num">1:12.00</td><td class="num">1:14.10</td><td class="num">hardest one</td></tr><tr><td>2026-07-21</td><td class="num">100 Free #8</td><td class="num">1:12.00</td><td class="num">1:11.50</td><td class="num">finished strong</td></tr></tbody></table></div>
-  </figure>
-    <p class="muted" style="margin:10px 0 0">Best in practice: <strong>1:10.40</strong> · 3 timed reps logged</p></div><div class="card"><figure class="chart" data-chart='{&quot;height&quot;:250,&quot;type&quot;:&quot;line&quot;,&quot;fmt&quot;:&quot;time&quot;,&quot;x&quot;:[&quot;Jul 25&quot;,&quot;Jul 25&quot;],&quot;xFull&quot;:[&quot;2026-07-25 · 50 Free #2&quot;,&quot;2026-07-25 · 50 Free #4&quot;],&quot;baseline&quot;:33,&quot;baselineLabel&quot;:&quot;target 33.00&quot;,&quot;series&quot;:[{&quot;name&quot;:&quot;50 Free&quot;,&quot;values&quot;:[33.2,34],&quot;slot&quot;:1}],&quot;extra&quot;:[[{&quot;name&quot;:&quot;push-off, no dive&quot;,&quot;value&quot;:&quot;&quot;}],[{&quot;name&quot;:&quot;legs felt heavy&quot;,&quot;value&quot;:&quot;&quot;}]]}'>
-    <div class="card-head">
-      <h3>50 Free — practice times</h3>
-      <button class="table-toggle" data-table-for="tbl-6" hidden>Table view</button>
-    </div>
-    <p class="card-note">Lower is faster. The line is what you actually swam; the flat rule is the target from your PB.</p>
-    
-    <div><svg class="viz" role="img" aria-label="50 Free — practice times"></svg></div>
-    <div class="table-wrap chart-table" id="tbl-6"><table><caption class="visually-hidden">50 Free — practice times</caption>
-        <thead><tr><th>Date</th><th class="num">Rep</th><th class="num">Target</th><th class="num">Actual</th><th class="num">Note</th></tr></thead>
-        <tbody><tr><td>2026-07-25</td><td class="num">50 Free #2</td><td class="num">33.00</td><td class="num">33.20</td><td class="num">push-off, no dive</td></tr><tr><td>2026-07-25</td><td class="num">50 Free #4</td><td class="num">33.00</td><td class="num">34.00</td><td class="num">legs felt heavy</td></tr></tbody></table></div>
-  </figure>
-    <p class="muted" style="margin:10px 0 0">Best in practice: <strong>33.20</strong> · 2 timed reps logged</p></div>
     <div class="card"><h3>Personal bests</h3>
     <p class="card-note">Meet times. Practice times above are measured against targets derived from these.</p>
     <div class="table-wrap"><table><thead><tr><th>Event</th><th>Course</th><th class="num">Time</th><th>Date</th><th>Meet</th></tr></thead>
-    <tbody><tr><td>100 Free</td><td>SCY</td><td class="num"><strong>58.90</strong></td><td>2026-03-14</td><td>Spring Junior Olympics</td></tr><tr><td>200 Free</td><td>SCY</td><td class="num"><strong>2:09.75</strong></td><td>2026-03-15</td><td>Spring Junior Olympics</td></tr><tr><td>100 Free</td><td>LCM</td><td class="num"><strong>1:06.80</strong></td><td>2026-07-11</td><td>Summer Invitational</td></tr><tr><td>100 Fly</td><td>SCY</td><td class="num"><strong>1:05.20</strong></td><td>2026-02-21</td><td>Winter Championships</td></tr></tbody></table></div></div>
+    <tbody><tr><td>50 Free</td><td>SCY</td><td class="num"><strong>25.12</strong></td><td>2026-07-06</td><td>—</td></tr><tr><td>100 Free</td><td>SCY</td><td class="num"><strong>56.59</strong></td><td>2026-02-14</td><td>—</td></tr><tr><td>200 Free</td><td>SCY</td><td class="num"><strong>2:03.62</strong></td><td>2026-07-05</td><td>—</td></tr><tr><td>500 Free</td><td>SCY</td><td class="num"><strong>5:47.64</strong></td><td>2026-02-13</td><td>—</td></tr><tr><td>50 Back</td><td>SCY</td><td class="num"><strong>29.51</strong></td><td>2025-12-14</td><td>—</td></tr><tr><td>100 Back</td><td>SCY</td><td class="num"><strong>1:05.10</strong></td><td>2026-02-15</td><td>—</td></tr><tr><td>50 Breast</td><td>SCY</td><td class="num"><strong>29.91</strong></td><td>2026-02-14</td><td>—</td></tr><tr><td>100 Breast</td><td>SCY</td><td class="num"><strong>1:04.25</strong></td><td>2026-03-13</td><td>—</td></tr><tr><td>200 Breast</td><td>SCY</td><td class="num"><strong>2:18.16</strong></td><td>2026-03-14</td><td>—</td></tr><tr><td>50 Fly</td><td>SCY</td><td class="num"><strong>25.96</strong></td><td>2026-07-06</td><td>—</td></tr><tr><td>100 Fly</td><td>SCY</td><td class="num"><strong>58.09</strong></td><td>2026-07-05</td><td>—</td></tr><tr><td>100 IM</td><td>SCY</td><td class="num"><strong>1:01.21</strong></td><td>2025-11-16</td><td>—</td></tr><tr><td>200 IM</td><td>SCY</td><td class="num"><strong>2:13.34</strong></td><td>2026-02-16</td><td>—</td></tr><tr><td>50 Free</td><td>LCM</td><td class="num"><strong>29.73</strong></td><td>2026-04-26</td><td>—</td></tr><tr><td>100 Free</td><td>LCM</td><td class="num"><strong>1:05.72</strong></td><td>2026-04-25</td><td>—</td></tr><tr><td>200 Free</td><td>LCM</td><td class="num"><strong>2:26.97</strong></td><td>2026-05-16</td><td>—</td></tr><tr><td>400 Free</td><td>LCM</td><td class="num"><strong>5:14.63</strong></td><td>2026-04-25</td><td>—</td></tr><tr><td>800 Free</td><td>LCM</td><td class="num"><strong>11:07.11</strong></td><td>2026-04-24</td><td>—</td></tr><tr><td>50 Back</td><td>LCM</td><td class="num"><strong>35.80</strong></td><td>2026-06-06</td><td>—</td></tr><tr><td>100 Back</td><td>LCM</td><td class="num"><strong>1:20.57</strong></td><td>2025-03-22</td><td>—</td></tr><tr><td>50 Breast</td><td>LCM</td><td class="num"><strong>34.24</strong></td><td>2026-07-19</td><td>—</td></tr><tr><td>100 Breast</td><td>LCM</td><td class="num"><strong>1:14.35</strong></td><td>2026-07-18</td><td>—</td></tr><tr><td>200 Breast</td><td>LCM</td><td class="num"><strong>2:46.11</strong></td><td>2026-07-17</td><td>—</td></tr><tr><td>50 Fly</td><td>LCM</td><td class="num"><strong>28.52</strong></td><td>2026-07-18</td><td>—</td></tr><tr><td>100 Fly</td><td>LCM</td><td class="num"><strong>1:05.92</strong></td><td>2026-07-17</td><td>—</td></tr><tr><td>200 Fly</td><td>LCM</td><td class="num"><strong>2:36.46</strong></td><td>2026-05-02</td><td>—</td></tr><tr><td>200 IM</td><td>LCM</td><td class="num"><strong>2:29.79</strong></td><td>2026-06-12</td><td>—</td></tr><tr><td>400 IM</td><td>LCM</td><td class="num"><strong>5:27.26</strong></td><td>2026-06-06</td><td>—</td></tr></tbody></table></div></div>
     <div class="card"><h3>Use this for your retrospective</h3>
       <p class="card-note">When a week goes well or badly, these are the questions the data raises.</p>
-      <ul class="reflect"><li>2 planned sessions left this week. Which day are you doing them?</li><li>2 planned days in the last 3 weeks have no log (2026-07-23, 2026-07-28). Logging it — even a bad day — is what makes the rest of this page true.</li><li>Your best practice 100 Free is 1:10.40. What does the next step down feel like?</li></ul></div>
+      <ul class="reflect"><li>3 planned sessions left this week. Which day are you doing them?</li></ul></div>
 <footer>A growth record built by athletes, parents, and coaches together</footer>
 </main>
 </div>

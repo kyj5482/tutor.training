@@ -526,15 +526,7 @@ footer{text-align:center;color:var(--text-muted);font-size:.78rem;padding:22px 1
 <main><h1>Yearbook</h1>
     <p class="sub">Meet results and moments of the year. Parents: drop photos into
       <code>yearbook/photos/</code> and stories into <code>yearbook/records/*.md</code>.</p>
-    
-    <div class="yb-controls">
-      <button id="prev" type="button" aria-label="Previous">◀</button>
-      <button id="play" type="button">▶ Play</button>
-      <button id="next" type="button" aria-label="Next">▶</button>
-      <span class="muted" id="pos"></span>
-    </div>
-    <div class="yb-stage"><img id="yb-img" alt=""></div>
-    <div class="yb-caption"><h3 id="yb-title" style="margin:0"></h3><div id="yb-body"></div></div>
+    <div class="card"><p class="empty">No records yet. Save the moment from your first meet!</p></div>
 <footer>A growth record built by athletes, parents, and coaches together</footer>
 </main>
 </div>
@@ -1149,21 +1141,5 @@ window.ttClock={elapsed:elapsed,state:state,logBlock:logBlock,hhmmss:hhmmss,minu
   }
 })();
 </script>
-<script>
-(function(){
-  var slides=[{"title":"Spring Splash Invitational — 50 Free 31.85 and a brave 100","date":"2026-04-19","photo":"seasons/2025-2026/photos/2026-04-19-spring-splash.svg","html":"<p>Dropped more than a second in the 50 Free (33.10 → 31.85)! And the next day I swam<br>the 100 Free without dying at the end — 1:10.40, my first time under 1:11.</p>\n<p>Mom's photo right after the touch — you can see me checking the scoreboard twice<br>because I didn't believe it.</p>\n<ul><li>50 Free SCY <strong>31.85</strong> (previous PB 33.10, -1.25)</li><li>100 Free SCY <strong>1:10.40</strong> (PB)</li><li>50 Back SCY <strong>36.20</strong> (PB)</li></ul>"}],i=0,timer=null;
-  var img=document.getElementById('yb-img');
-  function show(n){i=(n+slides.length)%slides.length;var s=slides[i];
-    img.style.display=s.photo?'':'none';if(s.photo)img.src=s.photo;
-    img.alt=s.title;
-    document.getElementById('yb-title').textContent=(s.date?s.date+' — ':'')+s.title;
-    document.getElementById('yb-body').innerHTML=s.html;
-    document.getElementById('pos').textContent=(i+1)+' / '+slides.length;}
-  document.getElementById('prev').onclick=function(){show(i-1);};
-  document.getElementById('next').onclick=function(){show(i+1);};
-  document.getElementById('play').onclick=function(){
-    if(timer){clearInterval(timer);timer=null;this.textContent='▶ Play';}
-    else{timer=setInterval(function(){show(i+1);},5000);this.textContent='⏸ Pause';show(i+1);}};
-  show(0);
-})();</script>
+
 </body></html>
