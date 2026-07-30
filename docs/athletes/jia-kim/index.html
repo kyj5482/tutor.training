@@ -364,6 +364,11 @@ tbody tr:hover{background:var(--surface-2)}
 .runner .btn.back{border-color:var(--warning);color:var(--text-primary)}
 .timer-stage .runner{margin:16px 0 0}
 
+/* Restart is the rare one: it is always last, and it takes its natural width
+   instead of an equal third, so on a narrow phone it wraps below Pause and
+   Finish rather than pushing one of them onto a line of its own. */
+.clock .btn-row .btn.restart{order:9;flex:0 0 auto;min-width:0;font-size:.88rem}
+
 /* ---------- step list (today's plan, in order) ---------- */
 .steplist{list-style:none;margin:10px 0 0;padding:0;counter-reset:none}
 .steplist li{
@@ -602,12 +607,12 @@ footer{text-align:center;color:var(--text-muted);font-size:.78rem;padding:22px 1
       <div class="figure">60<span class="unit"> min planned</span></div>
       <p class="what">Swim · 2,000 m</p>
       <p class="muted" style="margin:.2em 0 0">individual, distance day</p>
-      <p class="muted" style="margin:.4em 0 0">5 steps — the timer walks you through them.</p>
+      <p class="muted" style="margin:.4em 0 0">5 steps — start below and they come up
+           one at a time, right here. Each one's time is an estimate, your 60 planned minutes shared out.</p>
       <div class="clock" data-clock
     data-slug="jia-kim" data-date="2026-07-30"
     data-planned-min="60" id="clock-2026-07-30"
-    data-steps="[{&quot;t&quot;:&quot;Warm-up 300 choice + 4x50 build @1:15&quot;,&quot;s&quot;:480},{&quot;t&quot;:&quot;Main A 4 x 200 Free LCM @3:45 (EN2, target…&quot;,&quot;s&quot;:1440},{&quot;t&quot;:&quot;Main B 4 x 50 Fly @1:45 (target 34s), rest 30s&quot;,&quot;s&quot;:660},{&quot;t&quot;:&quot;Kick 6 x 50 @1:20 flutter kick with a board…&quot;,&quot;s&quot;:720},{&quot;t&quot;:&quot;Cool-down 200 easy&quot;,&quot;s&quot;:300}]" data-plan-id="5-4fxm1n"
-    data-clock-go="timer.html">
+    data-steps="[{&quot;t&quot;:&quot;Warm-up 300 choice + 4x50 build @1:15&quot;,&quot;s&quot;:480},{&quot;t&quot;:&quot;Main A 4 x 200 Free LCM @3:45 (EN2, target…&quot;,&quot;s&quot;:1440},{&quot;t&quot;:&quot;Main B 4 x 50 Fly @1:45 (target 34s), rest 30s&quot;,&quot;s&quot;:660},{&quot;t&quot;:&quot;Kick 6 x 50 @1:20 flutter kick with a board…&quot;,&quot;s&quot;:720},{&quot;t&quot;:&quot;Cool-down 200 easy&quot;,&quot;s&quot;:300}]" data-plan-id="5-4fxm1n">
     <span class="state" data-clock-state><span class="bulb"></span><span data-clock-state-text>Not started</span></span>
     <span class="readout" data-clock-readout aria-hidden="true">0:00</span>
     <span class="visually-hidden" data-clock-live role="status" aria-live="polite"></span>
@@ -617,7 +622,8 @@ footer{text-align:center;color:var(--text-muted);font-size:.78rem;padding:22px 1
     <p class="lbl" data-run-label></p>
     <div class="meter" data-run-meter><span data-run-bar style="width:0%"></span></div>
     <p class="nx" data-run-next></p>
-    <p class="mv"><a href="timer.html">Follow the steps in Timer →</a></p>
+    <div class="btn-row" data-run-actions></div>
+    <p class="mv"><a href="timer.html">See the whole list in Timer →</a></p>
   </div>
     <div class="btn-row" data-clock-actions>
       <button type="button" class="btn primary" data-clock-btn="start">▶ Start training</button>
@@ -2034,17 +2040,22 @@ function paint(w,now){
   if(r&&r.segments.length>1&&st!=='idle')bits.push((r.segments.length-1)+' pause'+(r.segments.length>2?'s':''));
   meta.textContent=bits.join(' · ');
 
+  /* Restart is offered once a session is under way, because the mis-tap it
+     undoes is starting the clock in the changing room. It is never offered on an
+     idle clock (nothing to restart) or a finished one (the copy block's "Clear
+     this record" is that state's version, and it says what it deletes). */
+  var restart='<button type="button" class="btn restart" data-clock-btn="restart">↺ Restart session</button>';
   /* With a run going, Finish steps back: the filled button is "Done — next
      step", and two primaries side by side would be a coin toss with wet hands. */
   var running=r&&r.run&&steps?
-    '<button type="button" class="btn" data-clock-btn="pause">❙❙ Pause</button>'+
+    '<button type="button" class="btn" data-clock-btn="pause">❙❙ Pause</button>'+restart+
     '<button type="button" class="btn stop" data-clock-btn="finish">Finish</button>'
-    :'<button type="button" class="btn" data-clock-btn="pause">❙❙ Pause</button>'+
+    :'<button type="button" class="btn" data-clock-btn="pause">❙❙ Pause</button>'+restart+
      '<button type="button" class="btn primary" data-clock-btn="finish">Finish</button>';
   var btns={
     idle:'<button type="button" class="btn primary lg" data-clock-btn="start">▶ Start training</button>',
     running:running,
-    paused:'<button type="button" class="btn primary" data-clock-btn="start">▶ Resume</button>'+
+    paused:'<button type="button" class="btn primary" data-clock-btn="start">▶ Resume</button>'+restart+
            '<button type="button" class="btn stop" data-clock-btn="finish">Finish</button>',
     done:''
   }[st];
@@ -2120,8 +2131,16 @@ document.addEventListener('click',function(e){
       r.run={id:planId,legs:[{i:0,s:elapsed(r,now),e:null,auto:false,ro:false,re:false}]};
     }
     put(slug,date,r);
-    /* Started from Schedule: the steps are followed on the Timer screen. */
-    if(steps&&steps.length&&w.dataset.clockGo){window.location.href=w.dataset.clockGo;return;}
+  }else if(act==='restart'){
+    /* Start this session over from zero. It throws away time nobody has written
+       down yet, so it asks first and says what goes — and it restarts in place
+       rather than clearing to idle, because the athlete is standing on the deck
+       about to swim, not deciding whether to. */
+    if(!r)return;
+    if(!window.confirm('Restart this session from 0:00? The time counted so far is deleted. Your training log file is not affected.'))return;
+    r={segments:[{s:now,e:null}],done:false,plannedMin:Number(w.dataset.plannedMin)||null};
+    if(steps&&steps.length)r.run={id:planId,legs:[{i:0,s:0,e:null,auto:false,ro:false,re:false}]};
+    put(slug,date,r);
   }else if(act==='pause'){
     var g=openSeg(r);if(g)g.e=now;put(slug,date,r);
   }else if(act==='finish'){

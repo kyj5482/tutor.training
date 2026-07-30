@@ -226,14 +226,15 @@ function buildSchedule(a) {
 
   const plannedMin = today ? today.planned.reduce((x, p) => x + (p.minutes || 0), 0) : 0;
   // Today's plan as an ordered run. Schedule's clock carries the same payload as
-  // Timer's so the run can be started here, but the steps are *followed* on
-  // Timer — one screen, one job — so Start hands off there.
+  // Timer's and runs the steps right here: Start must never move the athlete off
+  // the screen they pressed it on. Timer holds the full ordered list, so the
+  // running card links there — as somewhere to look, not somewhere to go.
   const plan = planSteps(today ? today.planned : []);
   const clock = clockWidget({
     slug: a.slug, date: TODAY, plannedMin: plannedMin || null,
     plannedLabel: plannedMin ? `${plannedMin} min planned` : 'Unplanned session',
     steps: plan.steps.length ? stepsPayload(plan) : null,
-    planId: plan.id, goHref: plan.steps.length ? 'timer.html' : '',
+    planId: plan.id, stepsHref: plan.steps.length ? 'timer.html' : '',
   });
 
   // The now-card is the only card on the screen with a filled primary button.
@@ -247,7 +248,10 @@ function buildSchedule(a) {
       ${today.planned.map(p => p.note).filter(Boolean).length
         ? `<p class="muted" style="margin:.2em 0 0">${esc(today.planned.map(p => p.note).filter(Boolean).join(' · '))}</p>` : ''}
       ${plan.steps.length
-        ? `<p class="muted" style="margin:.4em 0 0">${plan.steps.length} steps${plan.scaled ? '' : ` · about ${plan.totalEstMin} min`}${plan.multi ? ' across both sessions' : ''} — the timer walks you through them.</p>`
+        ? `<p class="muted" style="margin:.4em 0 0">${plan.steps.length} steps — start below and they come up
+           one at a time, right here. Each one's time is an estimate${plan.scaled
+             ? `, your ${plan.plannedMin} planned minutes${plan.multi ? ' across both sessions' : ''} shared out`
+             : ` from the sets themselves — about ${plan.totalEstMin} min in total`}.</p>`
         : ''}
       ${clock}
       <p class="muted" style="margin:14px 0 0"><a href="#day-${TODAY}">See today’s sets →</a></p>

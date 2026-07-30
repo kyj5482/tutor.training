@@ -364,6 +364,11 @@ tbody tr:hover{background:var(--surface-2)}
 .runner .btn.back{border-color:var(--warning);color:var(--text-primary)}
 .timer-stage .runner{margin:16px 0 0}
 
+/* Restart is the rare one: it is always last, and it takes its natural width
+   instead of an equal third, so on a narrow phone it wraps below Pause and
+   Finish rather than pushing one of them onto a line of its own. */
+.clock .btn-row .btn.restart{order:9;flex:0 0 auto;min-width:0;font-size:.88rem}
+
 /* ---------- step list (today's plan, in order) ---------- */
 .steplist{list-style:none;margin:10px 0 0;padding:0;counter-reset:none}
 .steplist li{
@@ -1320,17 +1325,22 @@ function paint(w,now){
   if(r&&r.segments.length>1&&st!=='idle')bits.push((r.segments.length-1)+' pause'+(r.segments.length>2?'s':''));
   meta.textContent=bits.join(' · ');
 
+  /* Restart is offered once a session is under way, because the mis-tap it
+     undoes is starting the clock in the changing room. It is never offered on an
+     idle clock (nothing to restart) or a finished one (the copy block's "Clear
+     this record" is that state's version, and it says what it deletes). */
+  var restart='<button type="button" class="btn restart" data-clock-btn="restart">↺ Restart session</button>';
   /* With a run going, Finish steps back: the filled button is "Done — next
      step", and two primaries side by side would be a coin toss with wet hands. */
   var running=r&&r.run&&steps?
-    '<button type="button" class="btn" data-clock-btn="pause">❙❙ Pause</button>'+
+    '<button type="button" class="btn" data-clock-btn="pause">❙❙ Pause</button>'+restart+
     '<button type="button" class="btn stop" data-clock-btn="finish">Finish</button>'
-    :'<button type="button" class="btn" data-clock-btn="pause">❙❙ Pause</button>'+
+    :'<button type="button" class="btn" data-clock-btn="pause">❙❙ Pause</button>'+restart+
      '<button type="button" class="btn primary" data-clock-btn="finish">Finish</button>';
   var btns={
     idle:'<button type="button" class="btn primary lg" data-clock-btn="start">▶ Start training</button>',
     running:running,
-    paused:'<button type="button" class="btn primary" data-clock-btn="start">▶ Resume</button>'+
+    paused:'<button type="button" class="btn primary" data-clock-btn="start">▶ Resume</button>'+restart+
            '<button type="button" class="btn stop" data-clock-btn="finish">Finish</button>',
     done:''
   }[st];
@@ -1406,8 +1416,16 @@ document.addEventListener('click',function(e){
       r.run={id:planId,legs:[{i:0,s:elapsed(r,now),e:null,auto:false,ro:false,re:false}]};
     }
     put(slug,date,r);
-    /* Started from Schedule: the steps are followed on the Timer screen. */
-    if(steps&&steps.length&&w.dataset.clockGo){window.location.href=w.dataset.clockGo;return;}
+  }else if(act==='restart'){
+    /* Start this session over from zero. It throws away time nobody has written
+       down yet, so it asks first and says what goes — and it restarts in place
+       rather than clearing to idle, because the athlete is standing on the deck
+       about to swim, not deciding whether to. */
+    if(!r)return;
+    if(!window.confirm('Restart this session from 0:00? The time counted so far is deleted. Your training log file is not affected.'))return;
+    r={segments:[{s:now,e:null}],done:false,plannedMin:Number(w.dataset.plannedMin)||null};
+    if(steps&&steps.length)r.run={id:planId,legs:[{i:0,s:0,e:null,auto:false,ro:false,re:false}]};
+    put(slug,date,r);
   }else if(act==='pause'){
     var g=openSeg(r);if(g)g.e=now;put(slug,date,r);
   }else if(act==='finish'){

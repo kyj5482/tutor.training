@@ -258,16 +258,42 @@ tap('start'); tap('pause'); tap('start');
 check('pause/resume keeps the same step', K.openLeg(run()).i, 0);
 check('pause/resume adds a clock segment', K.rec(SLUG, DAY).segments.length, 2);
 
-// Starting from Schedule opens the run and then hands off to Timer, where the
-// steps are actually followed. The record must be written BEFORE the navigation,
-// or the athlete arrives on a screen with no run in progress.
+// Start must never move the athlete off the screen they pressed it on. The run
+// opens in place, on whichever screen the clock lives.
 K.put(SLUG, DAY, null);
-widget.dataset.clockGo = 'timer.html';
+win.location.href = '';
 tap('start');
-check('hand-off navigates to Timer', win.location.href, 'timer.html');
-check('hand-off saves the run first', K.openLeg(run()).i, 0);
-check('hand-off starts the clock too', K.state(K.rec(SLUG, DAY)), 'running');
-delete widget.dataset.clockGo;
+check('start never navigates away', win.location.href, '');
+check('start opens the run in place', K.openLeg(run()).i, 0);
+check('start runs the clock', K.state(K.rec(SLUG, DAY)), 'running');
+
+// Restart: back to 0:00 and step 1, with the old legs gone. It throws away time
+// nobody wrote down yet, so a confirm gates it (the stub always says yes).
+K.put(SLUG, DAY, null);
+tap('start'); tap('step-done');
+K.advance(SLUG, DAY, STEPS, Date.now() + 5 * MIN);
+tap('restart');
+const re = K.rec(SLUG, DAY);
+check('restart keeps the session running', K.state(re), 'running');
+check('restart drops the earlier segments', re.segments.length, 1);
+check('restart returns to step 1', K.openLeg(re.run).i, 0);
+check('restart discards the old legs', re.run.legs.length, 1);
+check('restart zeroes the first leg', K.openLeg(re.run).s, 0);
+check('restart is not a rolled-over step', K.openLeg(re.run).auto, false);
+check('restart keeps the planned minutes', re.plannedMin, 44);
+check('restart stamps the current plan', re.run.id, 'p1');
+// A restart declines cleanly rather than half-clearing the record.
+K.put(SLUG, DAY, null);
+tap('start'); tap('step-done');
+win.confirm = () => false;
+const before = JSON.stringify(K.rec(SLUG, DAY));
+tap('restart');
+check('a declined restart changes nothing', JSON.stringify(K.rec(SLUG, DAY)), before);
+win.confirm = () => true;
+// Nothing to restart yet: an idle clock must not be handed a restart button.
+K.put(SLUG, DAY, null);
+tap('restart');
+check('restart on an idle clock does nothing', K.rec(SLUG, DAY), null);
 
 K.put(SLUG, DAY, null);
 

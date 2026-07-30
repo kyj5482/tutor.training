@@ -191,9 +191,29 @@ Answers "what am I doing, when, and did I do it".
 ┌ Today, Wed 29 Jul ─────────────┐   ← "now" card, always first
 │ Swim · 60 min · EN2 threshold  │
 │ 3,000 m planned                │
+│ 6 steps — start below and they │
+│ come up one at a time, here    │
 │ ┌────────────────────────────┐ │
 │ │      ▶  Start training     │ │   ← the one primary action
 │ └────────────────────────────┘ │
+└────────────────────────────────┘
+      ↓ pressed — same card, no screen change
+┌ Today, Wed 29 Jul ─────────────┐
+│  ● Training now    00:42:17    │
+│ ┌────────────────────────────┐ │
+│ │ STEP 3 OF 6  4:12 left of  │ │   ← the compact runner, fully working
+│ │ Main A 6x200 Free @3:20    │ │
+│ │ ┌────────────┐ ┌─────────┐ │ │
+│ │ │✓ Done—next │ │◀ Still  │ │ │
+│ │ └────────────┘ └─────────┘ │ │
+│ │ See the whole list in Timer│ │   ← a link, not a destination
+│ └────────────────────────────┘ │
+│ ┌────────┐ ┌────────┐          │
+│ │ Pause  │ │ Finish │          │
+│ └────────┘ └────────┘          │
+│ ┌──────────────┐               │
+│ │↺ Restart ses.│               │
+│ └──────────────┘               │
 └────────────────────────────────┘
 [ Week | Month ]        ‹ W31 ›       ← segmented + nav
 ┌ calendar grid / week strip ────┐
@@ -213,6 +233,11 @@ session shows "Rest day" as content, never as an empty cell — rest is part of 
 plan. Three KPI tiles maximum here (sessions, distance, streak); the rest of the
 numbers are Progress's job.
 
+Once *Start training* is pressed the card stays put and becomes the run: the
+readout, the current step with its controls, and Pause / Restart / Finish, all in
+place. Pressing a start button must never change screens (§3.3), so the compact
+runner here is fully working, and the link to Timer's full list is an extra.
+
 ### 3.3 Timer
 
 Read at a glance from a pool deck with wet hands. Unplanned days are one number
@@ -228,16 +253,19 @@ unplanned day                     planned day (guided run)
  ┌──────────┐ ┌──────────┐        │ ┌────────────────────────────┐ │
  │  Pause   │ │  Finish  │        │ │ STEP 3 OF 6   4:12 left of │ │  ← runner
  └──────────┘ └──────────┘        │ │               28:00        │ │
-                                  │ │ Main A 6x200 Free @3:20    │ │
-                                  │ │ ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░       │ │
-                                  │ │ Next: Main B 6x50 Fly      │ │
+ ┌──────────────┐                 │ │ Main A 6x200 Free @3:20    │ │
+ │↺ Restart ses.│                 │ │ ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░       │ │
+ └──────────────┘                 │ │ Next: Main B 6x50 Fly      │ │
                                   │ │ ┌────────────┐ ┌─────────┐ │ │
                                   │ │ │✓ Done—next │ │◀ Still  │ │ │
                                   │ │ └────────────┘ └─────────┘ │ │
                                   │ └────────────────────────────┘ │
-                                  │ ┌────────┐  ┌────────┐         │
-                                  │ │ Pause  │  │ Finish │         │
-                                  │ └────────┘  └────────┘         │
+                                  │ ┌────────┐ ┌────────┐          │
+                                  │ │ Pause  │ │ Finish │          │
+                                  │ └────────┘ └────────┘          │
+                                  │ ┌──────────────┐               │
+                                  │ │↺ Restart ses.│               │
+                                  │ └──────────────┘               │
                                   └────────────────────────────────┘
                                   Today's steps  ← the full ordered list, the
                                                    current row highlighted
@@ -263,8 +291,17 @@ Rules specific to the guided run:
 - Every step time is labelled an **estimate** (§ CLAUDE.md *Guided run*), and the
   screen states once where those minutes come from. A measured number and a
   derived one must never look alike.
-- Start on **Schedule** hands off to Timer rather than running the steps in the
-  now-card: one job per screen (§1.1), and Schedule's job is not mid-session.
+- **Start never navigates.** The run begins on whichever screen the athlete
+  pressed Start on, and Schedule's now-card shows the current step in place. A
+  screen change is disorienting when you press a button expecting a clock, so
+  Timer is offered as a link (*See the whole list in Timer →*) — somewhere to
+  look, not somewhere you get sent. This is the one place §1.1 yields: Schedule's
+  question is "what am I doing", and mid-session that answer *is* the step.
+- **Restart session** is the third button once a session is under way, and only
+  then. It rewinds the clock to 0:00 and the run to step 1, so it confirms first
+  and names what it deletes; it is a plain outline, never `stop` red — the athlete
+  reaching for it is starting properly, not destroying anything. An idle clock has
+  nothing to restart, and a finished one gets *Clear this record* instead.
 
 ### 3.4 Log, Progress, More
 
@@ -291,8 +328,8 @@ Rules specific to the guided run:
 | **Chip / badge** | `--radius-sm`, .75rem, 700. Filled = state; outline = metadata. |
 | **Segmented control** | `--surface-2` track, `--surface-1` active thumb + shadow, `aria-pressed`. |
 | **Sheet** | *Not built.* Day detail is an inline panel on Schedule instead: no focus trap to get wrong, it survives JS being off, and it prints. Revisit only if a screen needs to interrupt. |
-| **Clock** | State bulb + label, `tabular-nums` readout, meta line, and exactly the buttons the state allows (idle → Start; running → Pause + Finish; paused → Resume + Finish; done → the copy block). Never shows a disabled button. |
-| **Step runner** | Lives inside the clock card: position (`Step 3 of 6`), time left against the estimate, the step text, a meter, the next step, and the step controls. Hidden until a run is live — with no run there is no "current step", only the plan. |
+| **Clock** | State bulb + label, `tabular-nums` readout, meta line, and exactly the buttons the state allows (idle → Start; running → Pause + Restart + Finish; paused → Resume + Restart + Finish; done → the copy block). Never shows a disabled button. |
+| **Step runner** | Lives inside the clock card: position (`Step 3 of 6`), time left against the estimate, the step text, a meter, the next step, and the step controls. Hidden until a run is live — with no run there is no "current step", only the plan. Appears wherever the clock does, Schedule included, because Start never navigates. |
 | **Step list** | Ordered, one row per step: number chip, set text, its coaching notes, and an estimate that becomes `actual · result` once run. Not-timed session lines (safety rules) render below the list as plain notes, never as rows. |
 | **KPI tile** | Label, value, optional meter/delta/sparkline. Delta obeys the honesty rules. |
 | **Timer display** | `tabular-nums`, `aria-live="polite"` on minute change only — not every second. |

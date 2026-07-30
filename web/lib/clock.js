@@ -47,19 +47,18 @@ const { esc } = require('./md');
 // `steps` is the payload from steps.js (`[{t,s}]`). When it is present the
 // widget carries the runner panel — hidden until a run is live, because without
 // JS there is no "current step", only the plan, which the page shows anyway.
-function clockWidget({ slug, date, plannedMin, plannedLabel, big = false, steps = null, planId = '', goHref = '' }) {
+function clockWidget({ slug, date, plannedMin, plannedLabel, big = false, steps = null, planId = '', stepsHref = '' }) {
   const id = `clock-${date}`;
   const hasSteps = Array.isArray(steps) && steps.length > 0;
   return `<div class="clock${big ? ' timer-clock' : ''}" data-clock
     data-slug="${esc(slug)}" data-date="${esc(date)}"
     data-planned-min="${plannedMin || ''}" id="${esc(id)}"
-    ${hasSteps ? `data-steps="${esc(JSON.stringify(steps))}" data-plan-id="${esc(planId)}"` : ''}
-    ${hasSteps && goHref ? `data-clock-go="${esc(goHref)}"` : ''}>
+    ${hasSteps ? `data-steps="${esc(JSON.stringify(steps))}" data-plan-id="${esc(planId)}"` : ''}>
     <span class="state" data-clock-state><span class="bulb"></span><span data-clock-state-text>Not started</span></span>
     <span class="readout" data-clock-readout aria-hidden="true">0:00</span>
     <span class="visually-hidden" data-clock-live role="status" aria-live="polite"></span>
     <p class="meta" data-clock-meta>${plannedLabel ? esc(plannedLabel) : ''}</p>
-    ${hasSteps ? runnerPanel(big, goHref) : ''}
+    ${hasSteps ? runnerPanel(big, stepsHref) : ''}
     <div class="btn-row" data-clock-actions>
       <button type="button" class="btn primary" data-clock-btn="start">▶ Start training</button>
     </div>
@@ -75,22 +74,23 @@ function clockWidget({ slug, date, plannedMin, plannedLabel, big = false, steps 
   </div>`;
 }
 
-// The live "what am I doing right now" panel. `full` gets the step controls;
-// the compact form on Schedule is a status line plus a way into the Timer,
-// because following a session is the Timer screen's job.
+// The live "what am I doing right now" panel. Wherever the clock is, the run is
+// followed there: pressing Start must not move the athlete off the screen they
+// pressed it on. So both forms get the step controls, and the compact one on
+// Schedule adds a link to the full ordered list on Timer as an extra, not as the
+// place the run happens.
 //
-// The link to Timer is server-rendered rather than assembled in JS, so
-// link-check.js can see it — a relative href built at runtime is exactly the
-// kind of path that breaks under Pages' /<repo>/ prefix with no test to catch it.
-function runnerPanel(full, goHref) {
+// That link is server-rendered rather than assembled in JS, so link-check.js can
+// see it — a relative href built at runtime is exactly the kind of path that
+// breaks under Pages' /<repo>/ prefix with no test to catch it.
+function runnerPanel(full, stepsHref) {
   return `<div class="runner${full ? '' : ' compact'}" data-runner hidden>
     <p class="pos"><span data-run-pos>Step 1</span><span class="left" data-run-left></span></p>
     <p class="lbl" data-run-label></p>
     <div class="meter" data-run-meter><span data-run-bar style="width:0%"></span></div>
     <p class="nx" data-run-next></p>
-    ${full
-      ? `<div class="btn-row" data-run-actions></div>`
-      : goHref ? `<p class="mv"><a href="${esc(goHref)}">Follow the steps in Timer →</a></p>` : ''}
+    <div class="btn-row" data-run-actions></div>
+    ${full || !stepsHref ? '' : `<p class="mv"><a href="${esc(stepsHref)}">See the whole list in Timer →</a></p>`}
   </div>`;
 }
 
@@ -356,17 +356,22 @@ function paint(w,now){
   if(r&&r.segments.length>1&&st!=='idle')bits.push((r.segments.length-1)+' pause'+(r.segments.length>2?'s':''));
   meta.textContent=bits.join(' · ');
 
+  /* Restart is offered once a session is under way, because the mis-tap it
+     undoes is starting the clock in the changing room. It is never offered on an
+     idle clock (nothing to restart) or a finished one (the copy block's "Clear
+     this record" is that state's version, and it says what it deletes). */
+  var restart='<button type="button" class="btn restart" data-clock-btn="restart">↺ Restart session</button>';
   /* With a run going, Finish steps back: the filled button is "Done — next
      step", and two primaries side by side would be a coin toss with wet hands. */
   var running=r&&r.run&&steps?
-    '<button type="button" class="btn" data-clock-btn="pause">❙❙ Pause</button>'+
+    '<button type="button" class="btn" data-clock-btn="pause">❙❙ Pause</button>'+restart+
     '<button type="button" class="btn stop" data-clock-btn="finish">Finish</button>'
-    :'<button type="button" class="btn" data-clock-btn="pause">❙❙ Pause</button>'+
+    :'<button type="button" class="btn" data-clock-btn="pause">❙❙ Pause</button>'+restart+
      '<button type="button" class="btn primary" data-clock-btn="finish">Finish</button>';
   var btns={
     idle:'<button type="button" class="btn primary lg" data-clock-btn="start">▶ Start training</button>',
     running:running,
-    paused:'<button type="button" class="btn primary" data-clock-btn="start">▶ Resume</button>'+
+    paused:'<button type="button" class="btn primary" data-clock-btn="start">▶ Resume</button>'+restart+
            '<button type="button" class="btn stop" data-clock-btn="finish">Finish</button>',
     done:''
   }[st];
@@ -442,8 +447,16 @@ document.addEventListener('click',function(e){
       r.run={id:planId,legs:[{i:0,s:elapsed(r,now),e:null,auto:false,ro:false,re:false}]};
     }
     put(slug,date,r);
-    /* Started from Schedule: the steps are followed on the Timer screen. */
-    if(steps&&steps.length&&w.dataset.clockGo){window.location.href=w.dataset.clockGo;return;}
+  }else if(act==='restart'){
+    /* Start this session over from zero. It throws away time nobody has written
+       down yet, so it asks first and says what goes — and it restarts in place
+       rather than clearing to idle, because the athlete is standing on the deck
+       about to swim, not deciding whether to. */
+    if(!r)return;
+    if(!window.confirm('Restart this session from 0:00? The time counted so far is deleted. Your training log file is not affected.'))return;
+    r={segments:[{s:now,e:null}],done:false,plannedMin:Number(w.dataset.plannedMin)||null};
+    if(steps&&steps.length)r.run={id:planId,legs:[{i:0,s:0,e:null,auto:false,ro:false,re:false}]};
+    put(slug,date,r);
   }else if(act==='pause'){
     var g=openSeg(r);if(g)g.e=now;put(slug,date,r);
   }else if(act==='finish'){

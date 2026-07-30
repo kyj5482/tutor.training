@@ -18,13 +18,20 @@ their own path and builds a self-feedback habit through records.
    `training-log` skill pastes into a log file, so the markdown stays the only permanent record.
    UI/UX and colour decisions live in `web/DESIGN.md` — read it before changing tokens or layout.
 
-### Guided run (the Timer's step-by-step mode)
+### Guided run (the step-by-step mode)
 
 "Today" on Schedule answers *what* and *when*; on its own it never said what to actually do next.
-So the Timer follows the day the way a fitness app does: today's plan is split into an ordered list
+So the app follows the day the way a fitness app does: today's plan is split into an ordered list
 of steps (`web/lib/steps.js`), the current one is on screen with its time counting down, and when
 that time runs out the next step comes up by itself.
 
+- **Start never navigates.** The run happens on the screen it was started from — Schedule's
+  now-card gets the same step runner the Timer has, and pressing *Start training* there never
+  moves the athlete to another screen. Timer holds the full ordered list and is linked, not
+  jumped to. (The same `localStorage` record drives every screen, so either one can run the day.)
+- **Restart session** sits beside Pause/Finish while a session is under way: back to 0:00 and
+  step 1, confirmed first because it deletes time nobody has written down yet. Not offered on an
+  idle clock, and a finished one has *Clear this record* instead.
 - **Every step time is an estimate**, and the UI always says so. It is the minutes the plan itself
   authored ("Swim 90 min"), divided across that session's sets by the best signal available —
   an explicitly written "12 min" is **pinned** and never rescaled; otherwise reps × cycle time,
@@ -81,7 +88,7 @@ estimated.
 
 ### Guided run fields (when the athlete followed the steps)
 
-The Timer walks the athlete through the day's sets one at a time (see **Guided run** below).
+The app walks the athlete through the day's sets one at a time (see **Guided run** above).
 When it was used, the pasted block also carries `steps_total`, `steps_confirmed`, and optionally
 `steps_behind` / `steps_missed`, plus a `## Step timing (from the app timer)` table of
 `# | Step | Est | Actual | Result`. Reading these:

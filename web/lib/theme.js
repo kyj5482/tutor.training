@@ -368,6 +368,11 @@ tbody tr:hover{background:var(--surface-2)}
 .runner .btn.back{border-color:var(--warning);color:var(--text-primary)}
 .timer-stage .runner{margin:16px 0 0}
 
+/* Restart is the rare one: it is always last, and it takes its natural width
+   instead of an equal third, so on a narrow phone it wraps below Pause and
+   Finish rather than pushing one of them onto a line of its own. */
+.clock .btn-row .btn.restart{order:9;flex:0 0 auto;min-width:0;font-size:.88rem}
+
 /* ---------- step list (today's plan, in order) ---------- */
 .steplist{list-style:none;margin:10px 0 0;padding:0;counter-reset:none}
 .steplist li{
