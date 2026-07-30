@@ -520,7 +520,9 @@ function buildTimer(a) {
          <p class="sub" style="margin:0 0 4px">${esc(estNote)} When a step's time runs out the
            next one comes up by itself — if you are not done yet, tap
            <strong>Still on step</strong> and the timer stays with you. That is what tells your
-           log which sets ran long.</p>
+           log which sets ran long. Want another go at the set you are on?
+           <strong>Restart step</strong> gives its time back — your training clock keeps
+           running, because you really were swimming.</p>
          ${C.stepList(plan, { slug: a.slug, date: TODAY })}
        </div>`
     : today && today.planned.length

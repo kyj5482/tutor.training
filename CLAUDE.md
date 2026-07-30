@@ -29,9 +29,11 @@ that time runs out the next step comes up by itself.
   now-card gets the same step runner the Timer has, and pressing *Start training* there never
   moves the athlete to another screen. Timer holds the full ordered list and is linked, not
   jumped to. (The same `localStorage` record drives every screen, so either one can run the day.)
-- **Restart session** sits beside Pause/Finish while a session is under way: back to 0:00 and
-  step 1, confirmed first because it deletes time nobody has written down yet. Not offered on an
-  idle clock, and a finished one has *Clear this record* instead.
+- **Restart step** sits beside Pause/Finish during a guided run: it gives the current step's
+  countdown its full estimate again and **leaves the training clock running** — the athlete
+  redoing a set is still in the water, so `duration_min` stays measured and the readout never
+  rewinds. It deletes nothing (the earlier stint stays as a second leg on the same step, and the
+  step's actual still counts every minute), so it asks no confirmation.
 - **Every step time is an estimate**, and the UI always says so. It is the minutes the plan itself
   authored ("Swim 90 min"), divided across that session's sets by the best signal available —
   an explicitly written "12 min" is **pinned** and never rescaled; otherwise reps × cycle time,

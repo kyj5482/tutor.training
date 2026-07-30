@@ -267,30 +267,49 @@ check('start never navigates away', win.location.href, '');
 check('start opens the run in place', K.openLeg(run()).i, 0);
 check('start runs the clock', K.state(K.rec(SLUG, DAY)), 'running');
 
-// Restart: back to 0:00 and step 1, with the old legs gone. It throws away time
-// nobody wrote down yet, so a confirm gates it (the stub always says yes).
+// Restart step: the step's countdown starts over and the training clock keeps
+// running. The athlete is still in the water, so those minutes were really swum
+// and duration_min must stay a measurement.
 K.put(SLUG, DAY, null);
-tap('start'); tap('step-done');
-K.advance(SLUG, DAY, STEPS, Date.now() + 5 * MIN);
+tap('start');
+// Backdate the session by 20 minutes so a reset of the clock is unmistakable —
+// start and restart otherwise land in the same millisecond and a wiped segment
+// would look identical to an untouched one.
+const rs = K.rec(SLUG, DAY);
+const segsBefore = rs.segments[0].s - 20 * MIN;
+rs.segments[0].s = segsBefore;
+K.put(SLUG, DAY, rs);
 tap('restart');
 const re = K.rec(SLUG, DAY);
 check('restart keeps the session running', K.state(re), 'running');
-check('restart drops the earlier segments', re.segments.length, 1);
-check('restart returns to step 1', K.openLeg(re.run).i, 0);
-check('restart discards the old legs', re.run.legs.length, 1);
-check('restart zeroes the first leg', K.openLeg(re.run).s, 0);
-check('restart is not a rolled-over step', K.openLeg(re.run).auto, false);
-check('restart keeps the planned minutes', re.plannedMin, 44);
-check('restart stamps the current plan', re.run.id, 'p1');
-// A restart declines cleanly rather than half-clearing the record.
+check('restart never touches the clock segments', re.segments.length, 1);
+check('restart keeps the original start time', re.segments[0].s, segsBefore);
+// The measured training time must carry straight on through a restart.
+check('restart leaves the elapsed time alone',
+  K.elapsed(re, Date.now()) >= 20 * MIN, true);
+check('restart stays on the same step', K.openLeg(re.run).i, 0);
+// A second stint, not a replacement: the time already spent stays on the record.
+check('restart splits the leg rather than replacing it', K.legsFor(re.run, 0).length, 2);
+check('restart closes the earlier stint', K.legsFor(re.run, 0)[0].e != null, true);
+check('restart does not flag the step as rolled over', K.legsFor(re.run, 0)[0].ro, false);
+// The point of splitting: the step's actual still counts every minute on it, so
+// the legs keep tiling the clock's timeline and still sum to duration_min.
+const rEnd = { segments: [{ s: at(0), e: at(30) }], done: true, plannedMin: 44,
+  run: { id: 'x', legs: [
+    { i: 0, s: 0, e: S(600), auto: false, ro: false, re: false },
+    { i: 0, s: S(600), e: S(1800), auto: false, ro: false, re: false },
+  ] } };
+check('a restarted step still counts all its minutes', K.spentOn(rEnd.run, 0, S(1800)), S(1800));
+check('a restarted step is not reported as behind', K.resultOf(rEnd.run, 0, STEPS, S(1800)), 'over');
+check('a restarted step reports once in the log', (K.logBlock(rEnd, STEPS).match(/\n\| 1 \|/g) || []).length, 1);
+
+// An unplanned session has no step to restart, and a tap must not invent a run.
 K.put(SLUG, DAY, null);
-tap('start'); tap('step-done');
-win.confirm = () => false;
-const before = JSON.stringify(K.rec(SLUG, DAY));
-tap('restart');
-check('a declined restart changes nothing', JSON.stringify(K.rec(SLUG, DAY)), before);
-win.confirm = () => true;
-// Nothing to restart yet: an idle clock must not be handed a restart button.
+delete widget.dataset.steps;
+tap('start'); tap('restart');
+check('restart without a run does nothing', K.rec(SLUG, DAY).run, undefined);
+widget.dataset.steps = JSON.stringify(STEPS);
+// Nothing started yet: restart must not create a record out of nothing.
 K.put(SLUG, DAY, null);
 tap('restart');
 check('restart on an idle clock does nothing', K.rec(SLUG, DAY), null);
