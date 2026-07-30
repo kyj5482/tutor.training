@@ -22,18 +22,32 @@ their own path and builds a self-feedback habit through records.
 
 "Today" on Schedule answers *what* and *when*; on its own it never said what to actually do next.
 So the app follows the day the way a fitness app does: today's plan is split into an ordered list
-of steps (`web/lib/steps.js`), the current one is on screen with its time counting down, and when
-that time runs out the next step comes up by itself.
+of steps (`web/lib/steps.js`) and the athlete is walked through them one at a time.
 
-- **Start never navigates.** The run happens on the screen it was started from — Schedule's
-  now-card gets the same step runner the Timer has, and pressing *Start training* there never
-  moves the athlete to another screen. Timer holds the full ordered list and is linked, not
-  jumped to. (The same `localStorage` record drives every screen, so either one can run the day.)
-- **Restart step** sits beside Pause/Finish during a guided run: it gives the current step's
-  countdown its full estimate again and **leaves the training clock running** — the athlete
-  redoing a set is still in the water, so `duration_min` stays measured and the readout never
-  rewinds. It deletes nothing (the earlier stint stays as a second leg on the same step, and the
-  step's actual still counts every minute), so it asks no confirmation.
+- **The step list IS the runner.** There is no separate "current step" panel. During a session the
+  list (`stepList` in `components.js`) grows the row being swum, drops that row's own controls into
+  it, and scrolls it to the middle of the screen; the other steps stay visible but recede. The
+  elapsed total sticks to the top-right under the app bar (`.clock .head`), so it is in one fixed
+  place all session. A phone gets one thing to look at, which is the whole point.
+  → Any page whose clock carries a `steps` payload **must also render that day's `stepList`**, and
+  exactly one of them (the runtime finds the list by `slug` + `date`).
+- **Start never navigates.** The run happens on the screen it was started from — Schedule and Timer
+  both carry the clock *and* the list, so pressing *Start training* never moves the athlete
+  anywhere. (One `localStorage` record drives both, so either can run the day.)
+- **Rest between sets is training, and the app waits for it.** Swimmers touch the wall, breathe,
+  look at the phone, and only then push off. So ticking a step off opens the next one as *resting*:
+  nothing counts down, `advance()` refuses to roll it, and the row says *Start step N*. When they
+  tap it, the waiting time is credited to the step they just finished — that set plus its recovery —
+  because that is where it was really spent. One tap per set logs the whole day.
+- **`advance()` moves at most one step, ever.** The step it opens is unstarted and unstarted steps
+  are never rolled through, so a phone that slept for an hour comes back showing one step waiting,
+  not four sets ticked off that nobody claimed.
+- **Restart step** is on the current step's row: it gives that step's countdown its full estimate
+  again and **leaves the training clock running**. Where the time goes depends on who was swimming:
+  if the step had not been started (the usual case — the app moved on by itself) the time up to the
+  tap belongs to the **previous** step and is credited there; if it had been started, that time was
+  really swum here and stays as a first stint. Either way nothing is deleted, `duration_min` stays
+  measured, and the readout never rewinds — so it asks no confirmation.
 - **Every step time is an estimate**, and the UI always says so. It is the minutes the plan itself
   authored ("Swim 90 min"), divided across that session's sets by the best signal available —
   an explicitly written "12 min" is **pinned** and never rescaled; otherwise reps × cycle time,
@@ -43,8 +57,12 @@ that time runs out the next step comes up by itself.
   the last one was done. If the athlete is still swimming, they tap *Still on step N* — the time is
   handed back to the step they were really on and flagged `behind`. That flag is the point of the
   feature: it is what tells them, in the log, which sets ran long.
-- A step the athlete ticks off is `confirmed`; one the clock walked past is only `rolled over`, and
-  the log block never reports the two as the same thing.
+- A step the athlete ticks off is `confirmed`; one the clock walked past is only `rolled over`; one
+  they never started at all is `not done` with **no** actual (`–`). The log block never reports any
+  of the three as the same thing.
+- **Landscape and portrait both have to work.** Under `max-height:560px` the live row lays the set
+  and its controls side by side instead of stacking them — a *Done* button below the fold is a
+  *Done* button that does not get pressed. Keyed on height, not orientation.
 - **Safety and coaching lines are never timed steps** ("Stop that set and tell your coach the same
   day" must not become step 4 of 6 with a countdown). They render as session notes below the list,
   and `steps-check.js` fails the build if one leaks into the run.
@@ -96,10 +114,14 @@ When it was used, the pasted block also carries `steps_total`, `steps_confirmed`
 `# | Step | Est | Actual | Result`. Reading these:
 
 - **Est** is a share of the plan's own minutes, not a measurement. **Actual** is measured.
+- **Actual includes the rest taken after that set**, because that is when it was spent (see
+  *Rest between sets* above). So a step's actual is wall-clock on the step, not swim time — read it
+  as "how long this part of the session took", never as a set's pace.
 - `Result` is one of `on est` / `faster` / `over` / `behind` / `rolled over` / `not done`.
   `behind` means the athlete tapped *Still on step* — they told us that set ran long, which is the
   most useful line in the table for `training-feedback`. `rolled over` means the clock moved on and
-  they never confirmed it, so it is **not** evidence the set was done.
+  they never confirmed it, so it is **not** evidence the set was done. `not done` means they never
+  started it; its Actual is `–` and no duration is ever invented for it.
 - Paste the table verbatim; the per-step actuals always sum to `duration_min`.
 
 ### profile.md format
@@ -159,8 +181,8 @@ cd docs && python3 -m http.server 3111   # local preview
   | `web/lib/metrics.js` | the KPI engine — timeline, aggregates, comparisons, streaks, retrospective prompts |
   | `web/lib/theme.js` | CSS custom properties + all app CSS; light/dark |
   | `web/lib/chart-runtime.js` | client-side SVG chart drawing (inlined into every page) |
-  | `web/lib/components.js` | chart figures, KPI tiles, calendar grids, list rows, session cards, day detail |
-  | `web/lib/clock.js` | the training clock — widget markup, the localStorage stopwatch, and the guided step runner |
+  | `web/lib/components.js` | chart figures, KPI tiles, calendar grids, list rows, session cards, day detail, the step list |
+  | `web/lib/clock.js` | the training clock — widget markup, the localStorage stopwatch, and the guided run painted into the step list |
   | `web/lib/steps.js` | a planned session → an ordered list of steps with estimated minutes |
   | `web/lib/pwa.js` | manifest, icons, cache-first service worker, install prompt |
 

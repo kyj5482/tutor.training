@@ -191,30 +191,48 @@ Answers "what am I doing, when, and did I do it".
 ┌ Today, Wed 29 Jul ─────────────┐   ← "now" card, always first
 │ Swim · 60 min · EN2 threshold  │
 │ 3,000 m planned                │
-│ 6 steps — start below and they │
-│ come up one at a time, here    │
+│ 6 steps, below. Start and the  │
+│ one you are on moves to the    │
+│ middle of the list             │
 │ ┌────────────────────────────┐ │
 │ │      ▶  Start training     │ │   ← the one primary action
 │ └────────────────────────────┘ │
+│ 1  Warm-up 600 choice  est 12:00│  ← the list, readable with JS off
+│ 2  Drill 8x50 @1:15    est 14:00│
+│ 3  Main A 6x200 @3:20  est 28:00│
 └────────────────────────────────┘
       ↓ pressed — same card, no screen change
 ┌ Today, Wed 29 Jul ─────────────┐
-│  ● Training now    00:42:17    │
-│ ┌────────────────────────────┐ │
-│ │ STEP 3 OF 6  4:12 left of  │ │   ← the compact runner, fully working
-│ │ Main A 6x200 Free @3:20    │ │
-│ │ ┌────────────┐ ┌─────────┐ │ │
-│ │ │✓ Done—next │ │◀ Still  │ │ │
-│ │ └────────────┘ └─────────┘ │ │
-│ │ See the whole list in Timer│ │   ← a link, not a destination
-│ └────────────────────────────┘ │
+│ ● Training now        00:42:17 │  ← sticks under the app bar all session
+├────────────────────────────────┤
 │ ┌────────┐ ┌────────┐          │
-│ │ Pause  │ │ Finish │          │
+│ │ Pause  │ │ Finish │          │     session controls, two only
 │ └────────┘ └────────┘          │
-│ ┌──────────────┐               │
-│ │↺ Restart step│               │   ← the step's countdown only; the
-│ └──────────────┘               │     00:42:17 keeps running
+│ ✓  Warm-up 600      12:04 · on est│  ← done: ticked, receded
+│ ✓  Drill 8x50       14:30 · over  │
+│ ┏━ 3 ━━━━━━━━━━━━━━━━━━━━━━━━━┓ │
+│ ┃ Main A 6x200 Free      4:12  ┃ │  ← THE current step: bigger,
+│ ┃ @3:20 (EN1, 2:38)            ┃ │    centred on screen, and the
+│ ┃ ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░         ┃ │    only row with buttons
+│ ┃ 4:12 left of 28:00 estimated ┃ │
+│ ┃ ┌──────────────┐ ┌─────────┐ ┃ │
+│ ┃ │✓ Done — next │ │↺ Restart┃ ┃ │
+│ ┃ └──────────────┘ └─────────┘ ┃ │
+│ ┃ Next: Main B 6x50 Fly        ┃ │
+│ ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛ │
+│ 4  Main B 6x50 Fly     est 9:00│  ← ahead: dimmed, still readable
+│ 5  Cool-down 200 easy  est 4:00│
 └────────────────────────────────┘
+      ↓ ✓ Done pressed — step 4 opens RESTING
+│ ┏━ 4 ┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┓ │  ← dashed: waiting for you
+│ ┇ Main B 6x50 Fly     est 9:00┇ │    nothing counts down
+│ ┇ Resting. Tap when you push   ┇ │
+│ ┇ off — this time counts on    ┇ │
+│ ┇ step 3.                      ┇ │
+│ ┇ ┌──────────────┐ ┌─────────┐┇ │
+│ ┇ │▶ Start step 4│ │◀ Still 3│┇ │
+│ ┇ └──────────────┘ └─────────┘┇ │
+│ ┗┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅┛ │
 [ Week | Month ]        ‹ W31 ›       ← segmented + nav
 ┌ calendar grid / week strip ────┐
 └────────────────────────────────┘
@@ -233,11 +251,11 @@ session shows "Rest day" as content, never as an empty cell — rest is part of 
 plan. Three KPI tiles maximum here (sessions, distance, streak); the rest of the
 numbers are Progress's job.
 
-Once *Start training* is pressed the card stays put and becomes the run: the
-readout, the current step with its controls, and Pause / Restart step / Finish,
-all in place. Pressing a start button must never change screens (§3.3), so the
-compact runner here is fully working, and the link to Timer's full list is an
-extra.
+Once *Start training* is pressed the card stays put and becomes the run — the
+whole list, the current step enlarged in the middle of it, the total pinned at the
+top. Pressing a start button must never change screens (§3.3), so Schedule
+carries the same list Timer does rather than sending the athlete somewhere else
+to see what step they are on.
 
 ### 3.3 Timer
 
@@ -248,28 +266,35 @@ never answered "what do I do next".
 ```
 unplanned day                     planned day (guided run)
                                   ┌────────────────────────────────┐
-    Swim · 60 min planned         │  Swim · 90 min planned         │
-         00:42:17   ← 3rem        │       00:42:17                 │
-    started 6:02 PM               │  started 6:02 PM               │
- ┌──────────┐ ┌──────────┐        │ ┌────────────────────────────┐ │
- │  Pause   │ │  Finish  │        │ │ STEP 3 OF 6   4:12 left of │ │  ← runner
- └──────────┘ └──────────┘        │ │               28:00        │ │
-   (no Restart — nothing to       │ │ Main A 6x200 Free @3:20    │ │
-    restart without steps)        │ │ ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░       │ │
-                                  │ │ Next: Main B 6x50 Fly      │ │
-                                  │ │ ┌────────────┐ ┌─────────┐ │ │
-                                  │ │ │✓ Done—next │ │◀ Still  │ │ │
-                                  │ │ └────────────┘ └─────────┘ │ │
-                                  │ └────────────────────────────┘ │
-                                  │ ┌────────┐ ┌────────┐          │
-                                  │ │ Pause  │ │ Finish │          │
-                                  │ └────────┘ └────────┘          │
-                                  │ ┌──────────────┐               │
-                                  │ │↺ Restart step│               │
-                                  │ └──────────────┘               │
+    Swim · 60 min planned         │ ● Training now       00:42:17  │ ← sticky
+         00:42:17   ← 3rem        ├────────────────────────────────┤
+    started 6:02 PM               │ ┌────────┐ ┌────────┐          │
+ ┌──────────┐ ┌──────────┐        │ │ Pause  │ │ Finish │          │
+ │  Pause   │ │  Finish  │        │ └────────┘ └────────┘          │
+ └──────────┘ └──────────┘        │ ✓ Warm-up 600   12:04 · on est │
+   (no steps, so no list, no      │ ✓ Drill 8x50    14:30 · over   │
+    Restart, and no rest — a      │ ┏━ 3 ━━━━━━━━━━━━━━━━━━━━━━━━┓ │
+    stopwatch is all there is     │ ┃ Main A 6x200 Free    4:12  ┃ │
+    to be honest about)           │ ┃ ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░      ┃ │
+                                  │ ┃ 4:12 left of 28:00        ┃ │
+                                  │ ┃ ┌────────────┐ ┌────────┐ ┃ │
+                                  │ ┃ │✓ Done—next │ │↺Restart│ ┃ │
+                                  │ ┃ └────────────┘ └────────┘ ┃ │
+                                  │ ┃ Next: Main B 6x50 Fly     ┃ │
+                                  │ ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━┛ │
+                                  │ 4  Main B 6x50 Fly    est 9:00│
                                   └────────────────────────────────┘
-                                  Today's steps  ← the full ordered list, the
-                                                   current row highlighted
+
+landscape (max-height:560px) — the same row, laid sideways
+┌──────────────────────────────────────────────────────────┐
+│ ● Training now                                  00:42:17 │
+│ ┏━ 3 ━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓ │
+│ ┃ Main A 6x200 Free   ┃ ▓▓▓▓▓▓▓▓▓▓▓▓░░░░              ┃ │
+│ ┃ @3:20 (EN1, 2:38)   ┃ 4:12 left of 28:00            ┃ │
+│ ┃               4:12  ┃ ┌────────────┐ ┌────────┐     ┃ │
+│ ┃                     ┃ │✓ Done—next │ │↺Restart│     ┃ │
+│ ┗━━━━━━━━━━━━━━━━━━━━━┻━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛ │
+└──────────────────────────────────────────────────────────┘
 ```
 
 Buttons are ≥48px tall and ≥120px wide. While running, the app bar shows a
@@ -277,36 +302,53 @@ Buttons are ≥48px tall and ≥120px wide. While running, the app bar shows a
 
 Rules specific to the guided run:
 
-- **The step is the action, so it takes the primary.** During a run `Done — next
-  step` is the only filled button and `Finish` drops to the stop outline. Two
+- **The list is the runner.** There is no separate current-step panel: the row
+  being swum grows, takes the controls, and is scrolled to the middle of the
+  screen (`scrollIntoView({block:'center'})`, only on a step change — re-centring
+  every tick would drag the buttons out from under a wet thumb). Restating the
+  step in a second place is what split the athlete's attention on a phone.
+- **The total is pinned, once.** `.clock .head` sticks under the app bar for the
+  whole session and bleeds out to the card edge, so the elapsed time is in the
+  same top-right place all session and the steps pass behind it, not through it.
+- **The step is the action, so it takes the primary.** `Done — next step` is the
+  only filled button on screen and `Finish` drops to the stop outline. Two
   primaries side by side is a coin toss with wet hands, and finishing early by
-  accident costs the whole session's record.
-- `Still on step N` appears **only** when the clock advanced by itself. That is
-  the one moment the athlete needs to say "I wasn't done", and it is offered in
-  the warning outline, never red — running long is information, not a failure.
-- Over the estimate reads `2:14 over 28:00` with the meter in `--warning`. It
-  never turns red and never scolds.
+  accident costs the whole session's record. Session controls are **two**, never
+  three: Pause and Finish. Everything belonging to the step is on the step.
+- **Resting is a state with its own look.** After a tick-off the next step opens
+  waiting: dashed border, `--surface-2`, no progress drawn, and the badge shows
+  the *estimate* rather than a countdown, because nothing is counting. Its words
+  say where the time is going — *"this time counts on step 3"*. Per §2.6 the
+  border style and the sentence both carry it, never colour alone.
+- `Still on step N` appears **only** while the current step is unstarted — the one
+  moment the athlete needs to say "I wasn't done" — in the warning outline, never
+  red. Running long is information, not a failure.
+- Over the estimate reads `+5:20` in the badge and `5:20 over the 28:00 estimate`
+  below it, meter in `--warning`. It never turns red and never scolds. The sign is
+  load-bearing: `5:20` alone reads as time *left*.
 - The step list is server-rendered in plan order and readable with JS off; the
-  runtime only decorates the current and finished rows. `is-now` and `is-done`
-  pair their colour with a chip glyph, per §2.6.
+  runtime only decorates. `is-now` and `is-done` pair their colour with a chip
+  glyph, per §2.6.
 - Every step time is labelled an **estimate** (§ CLAUDE.md *Guided run*), and the
   screen states once where those minutes come from. A measured number and a
   derived one must never look alike.
 - **Start never navigates.** The run begins on whichever screen the athlete
-  pressed Start on, and Schedule's now-card shows the current step in place. A
-  screen change is disorienting when you press a button expecting a clock, so
-  Timer is offered as a link (*See the whole list in Timer →*) — somewhere to
-  look, not somewhere you get sent. This is the one place §1.1 yields: Schedule's
-  question is "what am I doing", and mid-session that answer *is* the step.
-- **Restart step** puts the current step's countdown back to its full estimate
-  and **leaves the training clock running**. The athlete restarting a set is
-  still in the water; that time was really swum, so `duration_min` stays a
-  measurement and the readout never rewinds. Nothing is deleted, so there is no
-  confirm — the earlier stint stays on the record as a second leg, and the step's
-  actual still counts every minute spent on it. Plain outline, never `stop` red.
-  Offered only during a guided run: an unplanned session has no step to restart.
-  While two stints are open the runner header reads `Step 3 of 6 · 41:20 total`,
-  so a fresh countdown can never imply the earlier minutes did not happen.
+  pressed Start on, and both Schedule and Timer carry the list. A screen change is
+  disorienting when you press a button expecting a clock. This is the one place
+  §1.1 yields: Schedule's question is "what am I doing", and mid-session that
+  answer *is* the step.
+- **Restart step** puts the current step's countdown back to its full estimate and
+  **leaves the training clock running** — `duration_min` stays a measurement and
+  the readout never rewinds. Nothing is deleted, so there is no confirm. Where the
+  time goes depends on who was swimming: an unstarted step (the usual case) hands
+  it to the step before, a started one keeps it as a first stint. In that second
+  case the row adds `· 15:00 on it in total`, so a fresh countdown can never imply
+  the earlier minutes did not happen. Plain outline, never `stop` red; offered only
+  during a guided run.
+- **Landscape has to work too.** Under `max-height:560px` the live row lays the set
+  and its controls side by side, the readout shrinks, and `Next:` is dropped — a
+  *Done* button below the fold is a *Done* button that does not get pressed. Keyed
+  on height, not orientation, because a short laptop window has the same problem.
 
 ### 3.4 Log, Progress, More
 
@@ -333,9 +375,9 @@ Rules specific to the guided run:
 | **Chip / badge** | `--radius-sm`, .75rem, 700. Filled = state; outline = metadata. |
 | **Segmented control** | `--surface-2` track, `--surface-1` active thumb + shadow, `aria-pressed`. |
 | **Sheet** | *Not built.* Day detail is an inline panel on Schedule instead: no focus trap to get wrong, it survives JS being off, and it prints. Revisit only if a screen needs to interrupt. |
-| **Clock** | State bulb + label, `tabular-nums` readout, meta line, and exactly the buttons the state allows (idle → Start; running → Pause + Finish; paused → Resume + Finish; done → the copy block). During a guided run, *Restart step* joins the running and paused rows. Never shows a disabled button. |
-| **Step runner** | Lives inside the clock card: position (`Step 3 of 6`), time left against the estimate, the step text, a meter, the next step, and the step controls. Hidden until a run is live — with no run there is no "current step", only the plan. Appears wherever the clock does, Schedule included, because Start never navigates. |
-| **Step list** | Ordered, one row per step: number chip, set text, its coaching notes, and an estimate that becomes `actual · result` once run. Not-timed session lines (safety rules) render below the list as plain notes, never as rows. |
+| **Clock** | State bulb + label and a `tabular-nums` readout on one row (`.head`), which sticks under the app bar while running; then the meta line, then exactly the buttons the state allows (idle → Start; running → Pause + Finish; paused → Resume + Finish; done → the copy block). **Two session buttons, never three** — step controls belong to the step. Never shows a disabled button. |
+| **Step runner** | *Not a component.* The run happens **in the step list** — the current row is the runner. A page with a steps-carrying clock must render that day's step list, exactly one of them; the runtime pairs them by `slug` + `date`. |
+| **Step list** | Ordered, one row per step: number chip, set text, coaching notes, and a right-aligned time — the estimate, becoming `actual · result` once run. During a session it is the runner: `.is-running` dims every row, `.is-now` enlarges the current one and fills its `[data-step-live]` slot with meter + status sentence + controls + next step, `.is-resting` marks it waiting. Not-timed session lines (safety rules) render below the list as plain notes, never as rows. |
 | **KPI tile** | Label, value, optional meter/delta/sparkline. Delta obeys the honesty rules. |
 | **Timer display** | `tabular-nums`, `aria-live="polite"` on minute change only — not every second. |
 | **Empty state** | One sentence saying what to do, naming the skill that does it (`plan-week`, `training-log`). Never a bare "No data". |
@@ -361,9 +403,9 @@ Non-negotiable, and cheaper to keep than to retrofit:
 |---------|------|
 | Tokens + all app CSS | `web/lib/theme.js` |
 | App shell, tabs, rail, screens | `web/build.js` |
-| Cards, tiles, calendar, sheets | `web/lib/components.js` |
+| Cards, tiles, calendar, sheets, the step list | `web/lib/components.js` |
 | Chart drawing | `web/lib/chart-runtime.js` |
-| Clock (start/stop, localStorage) + step runner | `web/lib/clock.js` |
+| Clock (start/stop, localStorage) + the run painted into the step list | `web/lib/clock.js` |
 | Plan → ordered steps with estimated minutes | `web/lib/steps.js` |
 | PWA manifest, service worker, icons | `web/lib/pwa.js` |
 

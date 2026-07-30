@@ -225,17 +225,19 @@ function buildSchedule(a) {
   const upcoming = a.days.filter(d => d.date > TODAY && d.planned.length).slice(0, 4);
 
   const plannedMin = today ? today.planned.reduce((x, p) => x + (p.minutes || 0), 0) : 0;
-  // Today's plan as an ordered run. Schedule's clock carries the same payload as
-  // Timer's and runs the steps right here: Start must never move the athlete off
-  // the screen they pressed it on. Timer holds the full ordered list, so the
-  // running card links there — as somewhere to look, not somewhere to go.
+  // Today's plan as an ordered run, right here in the now-card: Start must never
+  // move the athlete off the screen they pressed it on, and the run happens in the
+  // list itself, so Schedule carries the same list Timer does rather than sending
+  // them somewhere else to see what step they are on.
   const plan = planSteps(today ? today.planned : []);
   const clock = clockWidget({
     slug: a.slug, date: TODAY, plannedMin: plannedMin || null,
     plannedLabel: plannedMin ? `${plannedMin} min planned` : 'Unplanned session',
-    steps: plan.steps.length ? stepsPayload(plan) : null,
-    planId: plan.id, stepsHref: plan.steps.length ? 'timer.html' : '',
+    steps: plan.steps.length ? stepsPayload(plan) : null, planId: plan.id,
   });
+  // One list per clock: the runtime finds it by slug+date, so this must be the
+  // only one on the page for today (Timer renders its own, on its own page).
+  const runList = plan.steps.length ? C.stepList(plan, { slug: a.slug, date: TODAY }) : '';
 
   // The now-card is the only card on the screen with a filled primary button.
   let nowCard;
@@ -248,12 +250,14 @@ function buildSchedule(a) {
       ${today.planned.map(p => p.note).filter(Boolean).length
         ? `<p class="muted" style="margin:.2em 0 0">${esc(today.planned.map(p => p.note).filter(Boolean).join(' · '))}</p>` : ''}
       ${plan.steps.length
-        ? `<p class="muted" style="margin:.4em 0 0">${plan.steps.length} steps — start below and they come up
-           one at a time, right here. Each one's time is an estimate${plan.scaled
+        ? `<p class="muted" style="margin:.4em 0 0">${plan.steps.length} steps, below. Start the clock and
+           the one you are on moves to the middle of the list with its buttons on it. Each step's time
+           is an estimate${plan.scaled
              ? `, your ${plan.plannedMin} planned minutes${plan.multi ? ' across both sessions' : ''} shared out`
              : ` from the sets themselves — about ${plan.totalEstMin} min in total`}.</p>`
         : ''}
       ${clock}
+      ${runList}
       <p class="muted" style="margin:14px 0 0"><a href="#day-${TODAY}">See today’s sets →</a></p>
     </div>`;
   } else if (today && today.log) {
@@ -491,11 +495,12 @@ function buildTimer(a) {
 
   // The guided run: today's sets in order, each with a share of the planned
   // minutes. This is the screen the athlete has open on the pool deck, so the
-  // current step sits inside the clock card rather than below it.
+  // list sits in the same card as the clock — during a session the list IS the
+  // runner, and the total above it stays pinned while the steps scroll.
   const plan = planSteps(today ? today.planned : []);
   const hasSteps = plan.steps.length > 0;
 
-  const stage = `<div class="timer-stage">
+  const stage = `<div class="timer-stage${hasSteps ? ' with-steps' : ''}">
     <p class="muted" style="margin:0 0 4px">${esc(dowShort(TODAY))} ${esc(niceDate(TODAY))}</p>
     <p style="margin:0 0 10px;font-weight:600">${planLine}</p>
     ${clockWidget({
@@ -503,6 +508,7 @@ function buildTimer(a) {
       plannedLabel: plannedMin ? `${plannedMin} min planned` : '', big: true,
       steps: hasSteps ? stepsPayload(plan) : null, planId: plan.id,
     })}
+    ${hasSteps ? C.stepList(plan, { slug: a.slug, date: TODAY }) : ''}
   </div>`;
 
   // The estimates are the plan's own minutes divided up, and the wording has to
@@ -514,16 +520,19 @@ function buildTimer(a) {
       : `Each step's time is an estimate from the set itself (this day's plan has no total), and they add up to about ${plan.totalEstMin} min.`)
     : '';
 
+  // The list itself is up in the stage — one list per day per page, because the
+  // runtime finds it by slug and date. So this card explains how the run works
+  // and nothing more.
   const sets = hasSteps
-    ? `<h2>Today’s steps</h2>
-       <div class="card">
-         <p class="sub" style="margin:0 0 4px">${esc(estNote)} When a step's time runs out the
-           next one comes up by itself — if you are not done yet, tap
-           <strong>Still on step</strong> and the timer stays with you. That is what tells your
-           log which sets ran long. Want another go at the set you are on?
-           <strong>Restart step</strong> gives its time back — your training clock keeps
-           running, because you really were swimming.</p>
-         ${C.stepList(plan, { slug: a.slug, date: TODAY })}
+    ? `<div class="card">
+         <h3>How the steps work</h3>
+         <p class="sub" style="margin:.2em 0 0">${esc(estNote)} Tick a step off when you touch the
+           wall; the next one waits, resting, until you tap <strong>Start step</strong> — that
+           rest counts on the step you just finished, which is where you really spent it.
+           If a step's time runs out first the list moves on by itself, and if you were still
+           swimming, <strong>Still on step</strong> hands the time back and tells your log that
+           set ran long. Want another go at the set you are on? <strong>Restart step</strong>
+           starts its time over and your training clock keeps running.</p>
        </div>`
     : today && today.planned.length
       ? `<h2>Today’s sets</h2><div class="card">${today.planned.map(C.sessionBlock).join('')}</div>`

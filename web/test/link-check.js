@@ -59,6 +59,42 @@ for (const d of athleteDirs) {
   }
 }
 
+// ---------- the guided run needs its list ----------
+//
+// The run is painted INTO the step list: the clock runtime finds it by slug and
+// date. A clock carrying a `steps` payload with no matching list on the page is a
+// session with no controls and no visible current step — the athlete taps Start
+// and nothing happens. Two lists is as bad: the runtime decorates the first and
+// leaves the second frozen on the plan. Neither shows up as a broken link, so it
+// is checked here, where the built HTML is already open.
+for (const page of pages) {
+  const rel = path.relative(DIST, page).split(path.sep).join('/');
+  const html = fs.readFileSync(page, 'utf8');
+  // The open tag runs over several lines and its data-steps payload is long, so
+  // match to the end of the tag rather than assuming any particular spacing.
+  // Attribute values are escaped, so the first ">" really is the tag's end.
+  const clocks = [...html.matchAll(/<div class="clock[^"]*" data-clock[^>]*>/g)].map(m => m[0]);
+  for (const tag of clocks) {
+    if (!/data-steps=/.test(tag)) continue;
+    const slug = (tag.match(/data-slug="([^"]+)"/) || [])[1];
+    const date = (tag.match(/data-date="([^"]+)"/) || [])[1];
+    if (!slug || !date) { problems.push(`${rel}: a clock with steps has no slug/date to pair a list with`); continue; }
+    const lists = [...html.matchAll(new RegExp(`data-run-list data-slug="${slug}" data-date="${date}"`, 'g'))];
+    if (lists.length !== 1) {
+      problems.push(`${rel}: clock for ${slug}/${date} carries steps but the page has ${lists.length} matching step list(s) — the guided run needs exactly 1`);
+    }
+  }
+  // Every row of a rendered list needs the slot the controls are injected into,
+  // or the current step comes up with no buttons on it. Matched on the full
+  // element, since the inlined clock runtime also mentions the attribute in the
+  // selector it looks the slot up with.
+  const rows = (html.match(/<li data-step="\d+">/g) || []).length;
+  const slots = (html.match(/<div class="live" data-step-live><\/div>/g) || []).length;
+  if (rows && slots !== rows) {
+    problems.push(`${rel}: ${rows} step row(s) but ${slots} live slot(s) — every row needs one for its controls`);
+  }
+}
+
 // ---------- PWA assets ----------
 // An installable app is only installable if all four of these ship, and the
 // manifest/SW paths are the one place a relative path is written by hand.

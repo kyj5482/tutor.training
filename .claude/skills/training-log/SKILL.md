@@ -53,12 +53,16 @@ apply) and a `## Step timing (from the app timer)` table:
   Don't retype the numbers into your own words in the file.
 - **`Est` is not a measurement** — it's the plan's minutes divided across the sets. Never present a
   step as "5 minutes late" as if the estimate were a deadline. `Actual` is the measured part.
+- **`Actual` includes the rest they took after that set**, because that's when it was spent. So it's
+  how long that part of the session took, not swim time — never read it as a pace.
 - **`behind` is the useful one.** It means they tapped *Still on step* — they told the app that set
   ran long. That's a self-observation worth a question: "Main A took 33 against an estimated 28 —
   was that the rest, or were the 200s just hard today?" It goes in *what to improve* only if they
   say it should.
 - **`rolled over`** means the clock moved on and they never confirmed the step. Don't record it as
   done, and don't assume it was skipped either — just ask.
+- **`not done`** with `–` for an actual means they never started that step. Ask what happened before
+  writing anything: running out of pool time and choosing to skip a set are different days.
 - Lead with what the table shows going *right*: steps confirmed, anything at or under estimate.
 
 ## What to draw out

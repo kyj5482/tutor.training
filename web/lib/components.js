@@ -246,23 +246,33 @@ function sessionBlock(s) {
 }
 
 // The day's plan as an ordered run list — the thing the athlete follows step by
-// step. It is server-rendered and readable with JS off (it is the plan, in
-// order, with an estimate on each line); the clock runtime then decorates the
-// rows it is on and has finished. `data-slug`/`data-date` are how the runtime
-// finds the list that belongs to a given clock.
+// step, and during a session it IS the runner: the clock runtime enlarges the
+// current row, drops its controls into `[data-step-live]`, and scrolls it to the
+// middle of the screen. `data-slug`/`data-date` are how the runtime finds the
+// list that belongs to a given clock, so a clock that carries steps must always
+// have this list on the same page (link-check.js enforces it).
+//
+// It is server-rendered and readable with JS off — it is the plan, in order, with
+// an estimate on each line. The live slot is simply empty then.
 //
 // Every minute here is an ESTIMATE — a share of the session duration the plan
 // authored, never a measurement (see lib/steps.js). The heading says so once,
 // so the individual rows do not have to repeat it.
 function stepList(plan, { slug, date }) {
   if (!plan || !plan.steps.length) return '';
+  // The time sits top-right of the row, on the same line as the set: that is
+  // where the eye goes for "how long", and during a run the same slot becomes the
+  // countdown, so the number never moves as the row grows.
   const rows = plan.steps.map(s => `<li data-step="${s.i}">
     <span class="n">${s.i + 1}</span>
-    <span class="b">
-      <span class="t">${s.label ? `<b>${inline(s.label)}</b> ` : ''}${inline(s.detail)}</span>
+    <div class="b">
+      <div class="hd">
+        <span class="t">${s.label ? `<b>${inline(s.label)}</b> ` : ''}${inline(s.detail)}</span>
+        <span class="s" data-step-status data-est="est ${fmtClock(s.estSec)}">est ${fmtClock(s.estSec)}</span>
+      </div>
       ${s.notes.length ? `<span class="nt">${s.notes.map(n => inline(n)).join(' · ')}</span>` : ''}
-      <span class="s" data-step-status data-est="est ${fmtClock(s.estSec)}">est ${fmtClock(s.estSec)}</span>
-    </span>
+      <div class="live" data-step-live></div>
+    </div>
   </li>`).join('');
   // Session-level lines that are not steps — the safety rules especially. They
   // belong to the whole session, not to one timed box, and dropping them because

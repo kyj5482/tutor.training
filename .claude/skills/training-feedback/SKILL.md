@@ -38,6 +38,8 @@ material for feedback — use it, carefully:
 
 - **`Est` is not a target.** It's the plan's minutes divided across the sets, so a step over its
   estimate is not a missed time the way a rep over its pace target is. Never grade against it.
+- **`Actual` includes the rest taken after that set.** A step reading over can mean the set was hard
+  or that the recovery was long, and the table cannot tell you which — so ask, or say both.
 - **Look for the pattern, not the step.** One set over on one day is noise. The *same* set running
   `behind` three sessions running is a real finding: either that set is too big for the time, or the
   rest is drifting. Say which you think it is and put it in *carry into next week*.

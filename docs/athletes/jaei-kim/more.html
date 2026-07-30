@@ -294,9 +294,13 @@ tbody tr:hover{background:var(--surface-2)}
 .tile .spark{margin-top:6px}
 
 /* ---------- now card (the hero on Schedule) ---------- */
+/* --pad is the card's own horizontal padding, published so a sticky child can
+   bleed back out to the card edges instead of letting the list scroll past in
+   the gutters beside it. */
 .now{
+  --pad:20px;
   background:var(--surface-1);border:1px solid var(--border);border-radius:var(--radius-lg);
-  padding:18px 20px;box-shadow:var(--shadow-md);margin:12px 0 16px;
+  padding:18px var(--pad);box-shadow:var(--shadow-md);margin:12px 0 16px;
   border-top:4px solid var(--accent);
 }
 .now .when{
@@ -310,13 +314,26 @@ tbody tr:hover{background:var(--surface-2)}
 
 /* ---------- clock ---------- */
 .clock{margin:14px 0 0;border-top:1px solid var(--border);padding-top:14px}
+/* State on the left, elapsed on the right — and during a run the pair sticks
+   below the app bar, so the total is in the same top-right place all session
+   while the step list scrolls underneath it. */
+.clock .head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+/* Bleeding out to the card edge (--pad) matters: a sticky strip inset from the
+   sides lets the list scroll past in the gutters beside it, which reads as a
+   glitch. Its own surface is a shade up so the steps pass behind, not through. */
+.clock.running .head{
+  position:sticky;top:56px;z-index:20;
+  margin:0 calc(var(--pad,0px) * -1);padding:7px var(--pad,0px);
+  background:var(--surface-1);border-bottom:1px solid var(--border);
+}
 .clock .readout{
   font-size:2.6rem;font-weight:650;letter-spacing:-.03em;line-height:1;
   font-variant-numeric:tabular-nums;display:block;
 }
+.clock.running .readout{font-size:2rem}
 .clock .state{
   display:inline-flex;align-items:center;gap:7px;font-size:.82rem;font-weight:700;
-  color:var(--text-secondary);margin:0 0 4px;
+  color:var(--text-secondary);margin:0;
 }
 .clock .state .bulb{width:9px;height:9px;border-radius:99px;background:var(--deemph);flex:none}
 .clock.running .state{color:var(--live)}
@@ -324,57 +341,35 @@ tbody tr:hover{background:var(--surface-2)}
 .clock .meta{color:var(--text-muted);font-size:.82rem;margin:6px 0 0;font-variant-numeric:tabular-nums}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
 .timer-stage{
-  text-align:center;padding:26px 18px;background:var(--surface-1);
+  --pad:18px;
+  text-align:center;padding:26px var(--pad);background:var(--surface-1);
   border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-md);
 }
 /* On the Timer screen the clock IS the card, so it drops the divider it needs
    when it sits at the bottom of the now-card. */
 .clock.timer-clock{margin:0;border-top:0;padding-top:0}
 .timer-stage .readout{font-size:3rem}
-.timer-stage .state{justify-content:center}
 .timer-stage .btn-row{justify-content:center;max-width:420px;margin:18px auto 0}
 .timer-stage .copy-box{text-align:left}
+/* With the step list in the card, centred text stops making sense — the list is
+   read line by line — but the big idle readout still wants the middle. */
+.timer-stage.with-steps{text-align:left}
+.timer-stage.with-steps .steplist{margin-top:14px}
+.timer-stage:not(.with-steps) .state{justify-content:center}
+.timer-stage:not(.with-steps) .clock .head{flex-direction:column;align-items:center;gap:2px}
 
-/* ---------- step runner (the current step, inside the clock card) ---------- */
-/* On Timer this is the biggest thing after the readout: it answers "what am I
-   doing right now", which is the whole reason the phone is out at the pool. */
-.runner{
-  margin:14px 0 0;padding:12px 14px;text-align:left;
-  background:var(--surface-2);border-radius:var(--radius-md);
-  border-left:3px solid var(--accent);
-}
-.runner .pos{
-  display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin:0;
-  font-size:.74rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;
-  color:var(--accent);
-}
-.runner .pos .left{
-  text-transform:none;letter-spacing:0;font-size:.8rem;color:var(--text-secondary);
-  font-variant-numeric:tabular-nums;text-align:right;
-}
-/* Over the estimate is information, not a failure — it gets the warning colour
-   and the word "over", never red and never a scolding. */
-.runner .pos .left.over{color:var(--text-primary);font-weight:700}
-.runner .lbl{margin:5px 0 0;font-weight:650;font-size:1.02rem;line-height:1.35}
-.runner .meter{margin:9px 0 5px;height:8px}
-.runner .meter>span.over{background:var(--warning)}
-.runner .nx{margin:0;font-size:.82rem;color:var(--text-muted)}
-.runner .mv{margin:8px 0 0;font-size:.86rem;font-weight:600}
-.runner .btn-row{margin:11px 0 0}
-.runner .btn.back{border-color:var(--warning);color:var(--text-primary)}
-.timer-stage .runner{margin:16px 0 0}
-
-/* Restart is the rare one: it is always last, and it takes its natural width
-   instead of an equal third, so on a narrow phone it wraps below Pause and
-   Finish rather than pushing one of them onto a line of its own. */
-.clock .btn-row .btn.restart{order:9;flex:0 0 auto;min-width:0;font-size:.88rem}
-
-/* ---------- step list (today's plan, in order) ---------- */
+/* ---------- step list (today's plan, in order — and the runner) ---------- */
+/* Out of the water this is the plan. During a session it IS the runner: the row
+   being swum grows, takes the buttons, and is scrolled to the middle of the
+   screen, while the elapsed total stays pinned top-right in .clock .head. One
+   place to look, which is what a phone propped on a kickboard needs.
+   Reading order is deliberate: the time and the set, then the meter, then the
+   buttons — a thumb reaches the bottom of the row, an eye starts at the top. */
 .steplist{list-style:none;margin:10px 0 0;padding:0;counter-reset:none}
 .steplist li{
   display:flex;gap:11px;align-items:flex-start;padding:11px 12px;margin:7px 0;
   background:var(--surface-2);border-radius:var(--radius-md);
-  border-left:3px solid transparent;
+  border-left:3px solid transparent;scroll-margin:96px;
 }
 .steplist li .n{
   flex:none;width:23px;height:23px;border-radius:99px;background:var(--surface-1);
@@ -383,16 +378,34 @@ tbody tr:hover{background:var(--surface-2)}
   font-variant-numeric:tabular-nums;
 }
 .steplist li .b{flex:1;min-width:0}
-.steplist li .t{display:block;font-size:.92rem;line-height:1.45}
+/* The set line and its time share a row, so the time is top-right of the step
+   and stays there when the row grows into the live card. */
+.steplist li .hd{display:flex;gap:10px;align-items:baseline;justify-content:space-between}
+.steplist li .t{flex:1;min-width:0;display:block;font-size:.92rem;line-height:1.45}
 .steplist li .nt{display:block;font-size:.82rem;color:var(--text-muted);margin-top:2px}
 .steplist li .s{
-  display:block;margin-top:4px;font-size:.78rem;font-weight:700;
+  flex:none;font-size:.78rem;font-weight:700;text-align:right;
   color:var(--text-muted);font-variant-numeric:tabular-nums;
 }
 .steplist li .s.good{color:var(--good-text)}
 .steplist li .s.warn{color:var(--text-primary)}
+/* Empty until the runtime fills it, and empty again the moment the step is not
+   the current one — so the margin has to come from the content, not the box. */
+.steplist li .live:empty{display:none}
+.steplist li .live .meter{margin:10px 0 6px;height:8px}
+.steplist li .live .meter>span.over{background:var(--warning)}
+/* Resting: nothing is counting down, so the bar is not drawn as progress. */
+.steplist li .live .meter.idle{background:var(--surface-1);border:1px dashed var(--border);height:6px}
+.steplist li .live .lv{margin:0;font-size:.86rem;font-weight:600;color:var(--text-secondary)}
+.steplist li .live .nx{margin:9px 0 0;font-size:.8rem;color:var(--text-muted)}
+.steplist li .live .btn-row{margin:12px 0 0}
+/* Done is the one to hit with a wet hand; Restart is the rare one, so it takes
+   its natural width on a line of its own rather than an equal half. */
+.steplist li .live .btn.restart{flex:0 0 auto;min-width:0;font-size:.86rem;min-height:44px}
+.steplist li .live .btn.back{flex:0 0 auto;min-width:0;border-color:var(--warning);color:var(--text-primary)}
+
 /* Status is never colour-alone (DESIGN 2.6): a finished step swaps its number
-   for a tick, and the step in progress says "so far" in its own status line. */
+   for a tick, and the step in progress says what is left in words. */
 .steplist li.is-now{background:var(--accent-quiet);border-left-color:var(--accent)}
 .steplist li.is-now .n{background:var(--accent);color:var(--accent-ink);border-color:transparent}
 .steplist li.is-now .t{font-weight:650}
@@ -400,6 +413,53 @@ tbody tr:hover{background:var(--surface-2)}
 /* font-size:0 hides the digit the tick replaces; the ::before restores a size. */
 .steplist li.is-done .n{background:var(--surface-1);color:var(--good-text);font-size:0}
 .steplist li.is-done .n::before{content:"✓";font-size:.86rem}
+
+/* During a run the current step is the screen. It grows, the others recede to
+   context — not hidden, because "what is coming" is half of why the list is
+   there, but plainly not the thing being done now. */
+.steplist.is-running li{opacity:.62;padding:9px 12px}
+.steplist.is-running li .t{font-size:.88rem}
+.steplist.is-running li.is-now{
+  opacity:1;padding:15px 15px;margin:12px 0;
+  border:1px solid var(--accent);border-left-width:3px;box-shadow:var(--shadow-sm);
+}
+.steplist.is-running li.is-now .n{width:27px;height:27px;font-size:.82rem}
+.steplist.is-running li.is-now .t{font-size:1.06rem;line-height:1.35}
+.steplist.is-running li.is-now .s{font-size:1.35rem;font-weight:700;letter-spacing:-.02em;color:var(--accent)}
+.steplist.is-running li.is-now .s.warn{color:var(--text-primary)}
+/* Resting is a state of its own, and it says so in the border as well as the
+   words: a dashed edge for "waiting for you", solid for "swimming now". */
+.steplist.is-running li.is-now.is-resting{border-style:dashed;background:var(--surface-2)}
+.steplist.is-running li.is-now.is-resting .s{color:var(--text-secondary)}
+/* Enough room below the last step for the current one to actually reach the
+   middle of the screen when it is the last one. */
+.steplist.is-running::after{content:"";display:block;height:26vh}
+
+/* A phone on its side has ~350px of height between the app bar and the tab bar,
+   and the current step has to fit in it whole — a Done button below the fold is
+   a Done button that does not get pressed. So the landscape row lays the set and
+   its controls side by side instead of stacking them, and everything that was
+   breathing room gives its space up. Keyed on height, not orientation, because a
+   short window on a laptop has exactly the same problem. */
+@media(max-height:560px){
+  .clock.running .readout{font-size:1.5rem}
+  .clock.running .head{padding:4px 10px}
+  .steplist.is-running li{margin:5px 0;padding:7px 10px}
+  .steplist.is-running li .t{font-size:.84rem}
+  .steplist.is-running li.is-now{padding:11px 13px;margin:9px 0}
+  .steplist.is-running li.is-now .t{font-size:.98rem}
+  .steplist.is-running li.is-now .s{font-size:1.2rem}
+  /* The set on the left, the controls on the right: two shortish columns fit a
+     landscape screen where one tall column does not. */
+  .steplist.is-running li.is-now .b{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+  .steplist.is-running li.is-now .hd{flex:1 1 190px;flex-direction:column;align-items:flex-start;gap:2px}
+  .steplist.is-running li.is-now .live{flex:1 1 240px}
+  .steplist.is-running li.is-now .live .meter{margin:2px 0 6px}
+  .steplist.is-running li.is-now .live .btn-row{margin:8px 0 0}
+  /* The next-step line is the first thing worth losing when height is scarce. */
+  .steplist.is-running li.is-now .live .nx{display:none}
+  .steplist.is-running::after{height:12vh}
+}
 
 /* Session-wide instructions, below the steps. Not timed, so deliberately not
    styled as one — no number chip, no estimate. */
@@ -1131,6 +1191,11 @@ function spentOn(run,i,end){
 function resultOf(run,i,steps,end){
   var legs=legsFor(run,i);
   if(!legs.length)return 'not done';
+  /* Every leg still waiting to be started: the athlete never swam this one, so
+     however much clock sat against it, it is not a set that ran long. */
+  var any=false;
+  for(var j=0;j<legs.length;j++)if(started(legs[j]))any=true;
+  if(!any)return 'not done';
   var act=spentOn(run,i,end),est=estMs(steps,i);
   for(var k=0;k<legs.length;k++)if(legs[k].re)return 'behind';
   if(est&&act>est+TOL_MS)return 'over';
@@ -1139,27 +1204,55 @@ function resultOf(run,i,steps,end){
   return 'on est';
 }
 
-/* Roll the cursor forward for every estimate that has run out. Called on the
-   1 Hz tick, so a phone that slept through three steps catches up at once.
-   Two rules keep this from ever running away from the athlete:
+/* Has the athlete told us they are actually swimming this step? A leg the app
+   opened on their behalf is waiting, not running: auto because an estimate ran
+   out, rest because they ticked the previous step off and are getting their
+   breath back. Nothing counts down until they push off. */
+function started(L){return !!L&&!L.auto&&!L.rest;}
+
+/* The waiting time in front of leg L was spent on the step BEFORE it — that set
+   plus the rest after it — so credit it there and let L begin at that moment. Keeping
+   the two legs butted together is what keeps them tiling the clock's timeline,
+   which is why the per-step actuals still sum to duration_min. Step 1 has nothing
+   behind it, so its wait simply falls away. */
+function handBack(run,L,at){
+  var prev=legsFor(run,L.i-1);
+  for(var i=0;i<prev.length;i++)if(prev[i].e===L.s){prev[i].e=at;return true;}
+  return false;
+}
+
+/* Give an unstarted leg's waiting time to the step before it, and only then move
+   this leg's start — if there was nothing to hand it back to (step 1 has nothing
+   behind it), the leg keeps the time rather than letting it fall into a gap
+   between legs. The legs must tile the clock's timeline with no holes, because
+   that is what makes the per-step actuals sum to duration_min. */
+function claimRest(run,L,at){if(handBack(run,L,at))L.s=at;}
+
+/* Roll the cursor forward when the estimate for the step being swum has run out.
+   Called on the 1 Hz tick. It moves AT MOST ONE step, ever: the step it opens is
+   unstarted, and an unstarted step is never rolled through. So a phone that slept
+   for an hour comes back showing one step waiting to be started, not four sets
+   ticked off that nobody claimed — the athlete's tap is the only thing that can
+   walk the list forward.
+   Three rules keep this from running away from them:
      - a paused clock never rolls over (there is no elapsed time to spend);
      - a step they came back to (re) waits for them, because they have already
-       told the app its estimate was wrong. */
+       told the app its estimate was wrong;
+     - a step they have not started waits too. Resting between sets is part of
+       training, and rolling through it would spend the next set's estimate
+       before the athlete was even off the wall. */
 function advance(slug,date,steps,now){
   var r=rec(slug,date);
   if(!r||!r.run||r.done||state(r)!=='running')return r;
-  var ms=elapsed(r,now),moved=false,guard=0;
-  while(guard++<400){
-    var L=openLeg(r.run);
-    if(!L||L.re)break;
-    var est=estMs(steps,L.i);
-    if(!est||ms-L.s<est)break;
-    if(L.i>=steps.length-1)break;      /* the last step runs over in plain view */
-    L.e=L.s+est;L.ro=true;
-    r.run.legs.push({i:L.i+1,s:L.e,e:null,auto:true,ro:false,re:false});
-    moved=true;
-  }
-  if(moved)put(slug,date,r);
+  var ms=elapsed(r,now);
+  var L=openLeg(r.run);
+  if(!L||L.re||!started(L))return r;
+  var est=estMs(steps,L.i);
+  if(!est||ms-L.s<est)return r;
+  if(L.i>=steps.length-1)return r;      /* the last step runs over in plain view */
+  L.e=L.s+est;L.ro=true;
+  r.run.legs.push({i:L.i+1,s:L.e,e:null,auto:true,rest:false,ro:false,re:false});
+  put(slug,date,r);
   return r;
 }
 
@@ -1187,11 +1280,11 @@ function logBlock(r,steps){
     /* Confirmed means the athlete ticked it off. A step the clock walked past is
        neither confirmed nor missed — it is only 'rolled over', and counting it
        as done would put a claim in a log file that nobody made. */
-    if(!legs.length)missed++;
+    if(res==='not done')missed++;
     else if(res!=='rolled over')confirmed++;
     if(res==='behind')behind++;
     rows.push('| '+(i+1)+' | '+steps[i].t+' | '+hhmmss(estMs(steps,i))+' | '+
-      (legs.length?hhmmss(spentOn(run,i,total)):'–')+' | '+res+' |');
+      (res==='not done'?'–':hhmmss(spentOn(run,i,total)))+' | '+res+' |');
   }
   lines.push('steps_total: '+steps.length);
   lines.push('steps_confirmed: '+confirmed);
@@ -1213,88 +1306,135 @@ function stepsOf(w){
   try{return JSON.parse(w.dataset.steps);}catch(e){return null;}
 }
 
-/* The full text of step i, preferring the server-rendered list (it carries the
-   whole set line, targets and all); the payload's short label is the fallback
-   for the compact card on Schedule, which has no list. */
-function stepText(w,steps,i){
-  var list=document.querySelector('[data-run-list][data-slug="'+w.dataset.slug+'"][data-date="'+w.dataset.date+'"]');
-  var row=list?list.querySelector('[data-step="'+i+'"] .t'):null;
-  if(row&&row.textContent)return row.textContent;
-  return steps[i]?steps[i].t:'';
+/* The step list belonging to this clock. A clock that carries steps is always on
+   a page that renders that day's list (build.js does both together). */
+function listFor(w){
+  return document.querySelector('[data-run-list][data-slug="'+w.dataset.slug+'"][data-date="'+w.dataset.date+'"]');
 }
 
-function paintRunner(w,r,steps,now){
-  var panel=w.querySelector('[data-runner]');
-  if(!panel)return;
-  var st=state(r),run=r&&r.run;
-  var live=run&&(st==='running'||st==='paused');
-  panel.hidden=!live;
-  if(!live)return;
-
-  var ms=elapsed(r,now),L=openLeg(run),i=L?L.i:steps.length-1;
-  /* The countdown runs against the CURRENT stint, so restarting a step gives it
-     its full estimate again. The total is every stint on this step added up,
-     which is what the log will report — after a restart the two differ, and the
-     panel shows both rather than letting the fresh countdown imply the earlier
-     minutes never happened. */
-  var est=estMs(steps,i),spent=L?ms-L.s:spentOn(run,i,ms),total=spentOn(run,i,ms);
+/* Everything the live step needs said about it, worked out in one place so the
+   badge, the meter and the buttons can never disagree about what is happening. */
+function runFace(steps,run,ms,i,L){
+  var est=estMs(steps,i);
+  var resting=!started(L);
+  /* The countdown runs against the CURRENT stint, so a restarted step gets its
+     full estimate again. The total is every stint added up, which is what the log
+     reports — after a restart the two differ, and the UI shows both rather than
+     letting a fresh countdown imply the earlier minutes never happened. */
+  var spent=L?ms-L.s:spentOn(run,i,ms),total=spentOn(run,i,ms);
   var left=est-spent;
+  var lastStep=i>=steps.length-1;
 
-  panel.querySelector('[data-run-pos]').textContent='Step '+(i+1)+' of '+steps.length+
-    (total-spent>1000?' · '+hhmmss(total)+' total':'');
-  var leftEl=panel.querySelector('[data-run-left]');
-  leftEl.textContent=est?(left>=0?hhmmss(left)+' left of '+hhmmss(est):hhmmss(-left)+' over '+hhmmss(est)):'';
-  leftEl.className='left'+(est&&left<0?' over':'');
-  panel.querySelector('[data-run-label]').textContent=stepText(w,steps,i);
+  /* Resting is a state of its own: nothing counts down, and the row says which
+     tap starts the swimming. Rest is still training, so the clock keeps running.
+     The badge is read at arm's length from a pool deck, so it holds the number
+     and nothing else; the sentence under it does the explaining. */
+  var badge=resting?(est?'est '+hhmmss(est):'ready'):(est?(left>=0?hhmmss(left):'+'+hhmmss(-left)):hhmmss(spent));
+  var note=resting
+    ?(i>0?'Resting. Tap when you push off — this time counts on step '+i+'.'
+         :'Ready. Tap when you push off.')
+    :(est?(left>=0?hhmmss(left)+' left of '+hhmmss(est)+' estimated':hhmmss(-left)+' over the '+hhmmss(est)+' estimate')
+        :hhmmss(spent)+' on this step');
+  if(!resting&&total-spent>1000)note+=' · '+hhmmss(total)+' on it in total';
 
-  var bar=panel.querySelector('[data-run-bar]');
-  var pct=est?Math.min(100,Math.round((spent/est)*100)):0;
-  bar.style.width=pct+'%';
-  bar.className=(est&&left<0?'over':'');
-
-  var nx=panel.querySelector('[data-run-next]');
-  nx.textContent=i+1<steps.length?'Next: '+steps[i+1].t:'Last step — finish when you are out.';
-
-  var actions=panel.querySelector('[data-run-actions]');
-  if(actions){
-    var lastStep=i>=steps.length-1;
-    var html='<button type="button" class="btn primary" data-clock-btn="step-done">'+
-      (lastStep?'✓ Done — finish session':'✓ Done — next step')+'</button>';
-    /* Only offered when the clock moved on by itself: that is the moment the
-       athlete needs to say "I was not finished", and the tap is what records it. */
-    if(L&&L.auto&&i>0)html+='<button type="button" class="btn back" data-clock-btn="step-back">◀ Still on step '+i+'</button>';
-    if(actions.dataset.k!==html){actions.innerHTML=html;actions.dataset.k=html;}
+  var acts=[];
+  if(resting){
+    acts.push('<button type="button" class="btn primary lg" data-clock-btn="step-go">▶ Start step '+(i+1)+'</button>');
+    /* The app moved on by itself, so the athlete may still have been on the last
+       one. Both ways out are offered, and neither is guessed for them. */
+    if(i>0)acts.push('<button type="button" class="btn back" data-clock-btn="step-back">◀ Still on step '+i+'</button>');
+  }else{
+    acts.push('<button type="button" class="btn primary lg" data-clock-btn="step-done">'+
+      (lastStep?'✓ Done — finish':'✓ Done — next step')+'</button>');
+    acts.push('<button type="button" class="btn restart" data-clock-btn="restart">↺ Restart step</button>');
   }
-  paintList(w,r,steps,ms);
+  return {
+    badge:badge, note:note, over:!resting&&!!est&&left<0, resting:resting,
+    pct:resting?0:(est?Math.min(100,Math.round((spent/est)*100)):0),
+    next:lastStep?'Last step — finish when you are out.':'Next: '+steps[i+1].t,
+    actions:acts.join('')
+  };
 }
 
-/* The static plan list, decorated with what has happened so far. */
-function paintList(w,r,steps,ms){
-  var list=document.querySelector('[data-run-list][data-slug="'+w.dataset.slug+'"][data-date="'+w.dataset.date+'"]');
+/* The run happens in the step list: the current row grows, takes the controls,
+   and is scrolled to the middle of the screen. There is no separate "current
+   step" panel, because restating the step somewhere else is exactly what split
+   the athlete's attention between two places on a phone. */
+function paintRunner(w,r,steps,now){
+  var st=state(r),run=r&&r.run;
+  var live=!!(run&&(st==='running'||st==='paused'));
+  var ms=elapsed(r,now),L=live?openLeg(run):null,i=L?L.i:steps.length-1;
+  var face=live?runFace(steps,run,ms,i,L):null;
+  paintList(w,r,steps,ms,live?i:-1,face);
+}
+
+/* The static plan list, decorated with what has happened so far. During a run it
+   IS the runner: cur is the live step (-1 when nothing is running) and face
+   is what runFace() worked out about it. */
+function paintList(w,r,steps,ms,cur,face){
+  var list=listFor(w);
   if(!list)return;
-  var run=r&&r.run,L=run?openLeg(run):null;
+  var run=r&&r.run;
+  list.classList.toggle('is-running',cur>=0);
   for(var i=0;i<steps.length;i++){
     var li=list.querySelector('[data-step="'+i+'"]');
     if(!li)continue;
-    var now=!!(L&&L.i===i);
+    var now=i===cur;
     var legs=run?legsFor(run,i):[];
+    var res0=run&&legs.length?resultOf(run,i,steps,ms):'';
     li.classList.toggle('is-now',now);
-    li.classList.toggle('is-done',!!(legs.length&&!now));
+    li.classList.toggle('is-resting',!!(now&&face&&face.resting));
+    /* Done means the athlete actually swam it and moved on — a step still waiting
+       to be started is neither current nor finished, whatever legs sit on it. */
+    li.classList.toggle('is-done',!!(legs.length&&!now&&res0!=='not done'));
     var badge=li.querySelector('[data-step-status]');
-    if(!badge)continue;
-    var text=badge.dataset.est||'';
-    if(run&&legs.length){
-      var res=resultOf(run,i,steps,ms);
-      text=hhmmss(spentOn(run,i,ms))+(now?' so far':' · '+res)+' · est '+hhmmss(estMs(steps,i));
+    if(badge){
+      var text=badge.dataset.est||'';
+      if(now&&face)text=face.badge;
+      else if(run&&legs.length&&res0!=='not done'){
+        text=hhmmss(spentOn(run,i,ms))+' · '+res0;
+      }
+      if(badge.textContent!==text)badge.textContent=text;
+      var cls='s';
+      if(now&&face)cls+=face.over?' warn':'';
+      else if(run&&legs.length&&res0!=='not done'){
+        cls+=res0==='behind'||res0==='over'?' warn':' good';
+      }
+      if(badge.className!==cls)badge.className=cls;
     }
-    if(badge.textContent!==text)badge.textContent=text;
-    var cls='s';
-    if(run&&legs.length&&!now){
-      var res2=resultOf(run,i,steps,ms);
-      cls+=res2==='behind'||res2==='over'?' warn':res2==='not done'?'':' good';
+    /* The controls belong to the row being swum. A row that is not current must
+       not keep a stale copy of them — that would put two Done buttons on screen,
+       and the wrong one is the one under a wet thumb. */
+    var slot=li.querySelector('[data-step-live]');
+    if(slot){
+      var html=now&&face
+        ?'<div class="meter'+(face.resting?' idle':'')+'"><span style="width:'+face.pct+'%"'+
+           (face.over?' class="over"':'')+'></span></div>'+
+         '<p class="lv">'+esc0(face.note)+'</p>'+
+         '<div class="btn-row">'+face.actions+'</div>'+
+         '<p class="nx">'+esc0(face.next)+'</p>'
+        :'';
+      if(slot.dataset.k!==html){slot.innerHTML=html;slot.dataset.k=html;}
     }
-    if(badge.className!==cls)badge.className=cls;
   }
+  /* Keep the live step where the eye already is: centred, and only re-centred
+     when the step actually changes. Scrolling on every tick would drag the tap
+     targets out from under a wet finger. */
+  if(cur>=0&&list.dataset.at!==String(cur)){
+    list.dataset.at=String(cur);
+    var el=list.querySelector('[data-step="'+cur+'"]');
+    if(el&&el.scrollIntoView){
+      try{el.scrollIntoView({block:'center',inline:'nearest',behavior:'smooth'});}
+      catch(err){el.scrollIntoView(false);}
+    }
+  }
+  if(cur<0&&list.dataset.at)delete list.dataset.at;
+}
+
+/* The runner writes plan text into the row, so it escapes like the builder does.
+   Only the four characters that can end an attribute or open a tag matter here. */
+function esc0(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
 function paint(w,now){
@@ -1324,22 +1464,19 @@ function paint(w,now){
   if(r&&r.segments.length>1&&st!=='idle')bits.push((r.segments.length-1)+' pause'+(r.segments.length>2?'s':''));
   meta.textContent=bits.join(' · ');
 
-  /* Restart puts the CURRENT STEP's countdown back to its full estimate and
-     leaves the training clock running, so it only means anything during a guided
-     run — an unplanned session has no step to restart and does not get it. */
+  /* Two buttons here, never three. The step's own controls (Done, Start step,
+     Restart step) belong to the step and are rendered in its row; adding them to
+     this row put five targets on a phone and wrapped them into an unreadable
+     stack. Pause and Finish are session-wide, so they are what stays.
+     With a run going Finish also steps back to the stop outline — the filled
+     button is the step's, and two primaries would be a coin toss with wet hands. */
   var hasRun=!!(r&&r.run&&steps);
-  var restart=hasRun?'<button type="button" class="btn restart" data-clock-btn="restart">↺ Restart step</button>':'';
-  /* With a run going, Finish steps back: the filled button is "Done — next
-     step", and two primaries side by side would be a coin toss with wet hands. */
-  var running=hasRun?
-    '<button type="button" class="btn" data-clock-btn="pause">❙❙ Pause</button>'+restart+
-    '<button type="button" class="btn stop" data-clock-btn="finish">Finish</button>'
-    :'<button type="button" class="btn" data-clock-btn="pause">❙❙ Pause</button>'+
-     '<button type="button" class="btn primary" data-clock-btn="finish">Finish</button>';
   var btns={
     idle:'<button type="button" class="btn primary lg" data-clock-btn="start">▶ Start training</button>',
-    running:running,
-    paused:'<button type="button" class="btn primary" data-clock-btn="start">▶ Resume</button>'+restart+
+    running:'<button type="button" class="btn" data-clock-btn="pause">❙❙ Pause</button>'+
+      (hasRun?'<button type="button" class="btn stop" data-clock-btn="finish">Finish</button>'
+             :'<button type="button" class="btn primary" data-clock-btn="finish">Finish</button>'),
+    paused:'<button type="button" class="btn primary" data-clock-btn="start">▶ Resume</button>'+
            '<button type="button" class="btn stop" data-clock-btn="finish">Finish</button>',
     done:''
   }[st];
@@ -1412,20 +1549,39 @@ document.addEventListener('click',function(e){
        since, the old per-step record would be pinned to the wrong sets, so it
        is dropped rather than silently remapped. */
     if(steps&&steps.length&&(!r.run||r.run.id!==planId)){
-      r.run={id:planId,legs:[{i:0,s:elapsed(r,now),e:null,auto:false,ro:false,re:false}]};
+      r.run={id:planId,legs:[{i:0,s:elapsed(r,now),e:null,auto:false,rest:false,ro:false,re:false}]};
     }
     put(slug,date,r);
+  }else if(act==='step-go'){
+    /* "Start step N" — the athlete is off the wall. The leg was opened for them
+       when the previous step ended, so the time since then was rest, and rest
+       belongs to the step BEFORE it: that set plus the recovery after it. Handing
+       it back keeps the legs tiling the clock's timeline, so the per-step actuals
+       still sum to duration_min, and it means one tap per set is enough. */
+    if(!r||!r.run)return;
+    var G=openLeg(r.run);if(!G||started(G))return;
+    claimRest(r.run,G,ms);
+    G.auto=false;G.rest=false;
+    put(slug,date,r);
   }else if(act==='restart'){
-    /* Give this step's estimate another run at it — the countdown starts over.
-       The training clock is NOT touched: the athlete is still in the water and
-       that time was really swum, so it keeps counting and duration_min stays a
-       measurement. Splitting the leg rather than replacing it is what keeps that
-       true — the earlier stint stays on the record, so the step's actual still
-       counts every minute spent on it and the legs still tile the timeline. */
+    /* "Restart step" is pressed when the app has already moved on by itself and
+       the athlete wants THIS step from the top. The time up to the tap was never
+       theirs — the athlete was still on the previous step, or resting after it —
+       so it is recorded there, and this step starts clean.
+       If they HAD started this step and want another go at it, that time was
+       really swum on this step: it stays here as a first stint and only the
+       countdown starts over.
+       Either way the training clock is untouched, so duration_min stays a
+       measurement and the readout never rewinds. */
     if(!r||!r.run||!steps)return;
     var R=openLeg(r.run);if(!R)return;
-    R.e=ms;
-    r.run.legs.push({i:R.i,s:ms,e:null,auto:false,ro:false,re:false});
+    if(started(R)){
+      R.e=ms;
+      r.run.legs.push({i:R.i,s:ms,e:null,auto:false,rest:false,ro:false,re:false});
+    }else{
+      claimRest(r.run,R,ms);
+      R.auto=false;R.rest=false;R.ro=false;
+    }
     put(slug,date,r);
   }else if(act==='pause'){
     var g=openSeg(r);if(g)g.e=now;put(slug,date,r);
@@ -1439,7 +1595,10 @@ document.addEventListener('click',function(e){
     var L=openLeg(r.run);if(!L)return;
     L.e=ms;
     if(L.i+1<steps.length){
-      r.run.legs.push({i:L.i+1,s:ms,e:null,auto:false,ro:false,re:false});
+      /* The next step opens as a rest leg: the athlete has touched the wall but is not
+         off again yet, so nothing counts down until they tap Start step. The wait
+         is credited to the step they just finished when they do. */
+      r.run.legs.push({i:L.i+1,s:ms,e:null,auto:false,rest:true,ro:false,re:false});
       put(slug,date,r);
     }else{
       var os=openSeg(r);if(os)os.e=now;
@@ -1452,7 +1611,7 @@ document.addEventListener('click',function(e){
     /* The app moved on by itself and the athlete was still swimming, so that
        time was never step C's — give it back to the step they were really on
        instead of leaving a stint that never happened on the record. */
-    if(C.auto){
+    if(!started(C)){
       var lg=legsFor(r.run,prev);
       for(var k=0;k<lg.length;k++)if(lg[k].e===C.s)merged=lg[k];
     }
@@ -1461,7 +1620,7 @@ document.addEventListener('click',function(e){
       merged.e=null;merged.ro=false;merged.re=true;
     }else{
       C.e=ms;
-      r.run.legs.push({i:prev,s:ms,e:null,auto:false,ro:false,re:true});
+      r.run.legs.push({i:prev,s:ms,e:null,auto:false,rest:false,ro:false,re:true});
     }
     put(slug,date,r);
   }else if(act==='clear'){
@@ -1498,7 +1657,7 @@ if(widgets().length||document.getElementById('live-pip')){
 /* Exposed for web/test/clock-check.js — there is no headless browser here, so the
    arithmetic that turns segments into a log block has to be testable directly. */
 window.ttClock={elapsed:elapsed,state:state,logBlock:logBlock,hhmmss:hhmmss,minutes:minutes,rec:rec,put:put,
-  openLeg:openLeg,legsFor:legsFor,spentOn:spentOn,resultOf:resultOf,advance:advance};
+  openLeg:openLeg,legsFor:legsFor,spentOn:spentOn,resultOf:resultOf,advance:advance,runFace:runFace};
 })();
 </script>
 <script>

@@ -38,8 +38,8 @@ const win = {
   confirm: () => true,
   matchMedia: () => ({ matches: false }),
   navigator: {},
-  // Starting a guided run from Schedule hands off to Timer, so the navigation is
-  // observable rather than a real page load.
+  // Start must never leave the screen it was pressed on, so navigation is
+  // observable here rather than being a real page load.
   location: { href: '' },
   document: {
     addEventListener: (ev, fn) => { if (ev === 'click') onClick = fn; },
@@ -156,14 +156,21 @@ check('logBlock names the behind step', /\| 2 \| Main 6x200 @3:20 \| 28:00 \| 33
 // empty table.
 check('logBlock(no run) is plain', K.logBlock(simple, STEPS).indexOf('|'), -1);
 
-// advance(): a phone that slept must catch the cursor up, and a paused clock
-// must never roll a step over — there is no elapsed time to spend.
+// advance(): when the estimate for the step being swum runs out, the next one
+// comes up — and stops there. A phone that slept for four hours must not come
+// back with three sets ticked off that nobody claimed, so the step it opens is
+// unstarted and nothing rolls past it until the athlete taps.
 K.put('t', '2026-07-30', { segments: [{ s: at(0), e: null }], done: false, plannedMin: 44,
   run: { id: 'x', legs: [{ i: 0, s: 0, e: null, auto: false, ro: false, re: false }] } });
-K.advance('t', '2026-07-30', STEPS, at(41));      // past steps 1 and 2 (12 + 28 min)
-check('advance() rolls through slept-past steps', K.openLeg(K.rec('t', '2026-07-30').run).i, 2);
-check('advance() marks them rolled over', K.legsFor(K.rec('t', '2026-07-30').run, 0)[0].ro, true);
+K.advance('t', '2026-07-30', STEPS, at(41));      // long past steps 1 and 2 (12 + 28 min)
+check('advance() opens the next step', K.openLeg(K.rec('t', '2026-07-30').run).i, 1);
+check('advance() marks the lapsed step rolled over', K.legsFor(K.rec('t', '2026-07-30').run, 0)[0].ro, true);
+check('advance() stops at a step nobody started', K.openLeg(K.rec('t', '2026-07-30').run).auto, true);
+K.advance('t', '2026-07-30', STEPS, at(300));
+check('and stays there however long the phone sleeps', K.openLeg(K.rec('t', '2026-07-30').run).i, 1);
 // The last step is never rolled off — it runs over in plain view instead.
+K.put('t', '2026-07-30', { segments: [{ s: at(0), e: null }], done: false, plannedMin: 44,
+  run: { id: 'x', legs: [{ i: 2, s: 0, e: null, auto: false, ro: false, re: false }] } });
 K.advance('t', '2026-07-30', STEPS, at(300));
 check('advance() never runs off the end', K.openLeg(K.rec('t', '2026-07-30').run).i, 2);
 
@@ -267,9 +274,94 @@ check('start never navigates away', win.location.href, '');
 check('start opens the run in place', K.openLeg(run()).i, 0);
 check('start runs the clock', K.state(K.rec(SLUG, DAY)), 'running');
 
+// ---------- rest between steps ----------
+//
+// Swimmers touch the wall, breathe, look at the phone, and only then push off.
+// So the step after a tick-off opens as `rest`: nothing counts down until they
+// say they started, and when they do, the waiting time is credited to the step
+// they just finished — that set plus the recovery after it. One tap per set is
+// therefore enough to log the whole day, which is the point.
+// Taps in a test all land in the same millisecond, so the rest has to be made
+// real: backdating the session's start is what the athlete standing on the wall
+// for two minutes does to the elapsed time.
+const restFor = (mins) => {
+  const r = K.rec(SLUG, DAY);
+  r.segments[0].s -= mins * MIN;
+  K.put(SLUG, DAY, r);
+};
+
+K.put(SLUG, DAY, null);
+tap('start');
+const doneAt = K.elapsed(K.rec(SLUG, DAY), Date.now());
+tap('step-done');
+check('the next step opens as rest', K.openLeg(run()).rest, true);
+check('a resting step is not started', K.openLeg(run()).auto, false);
+// Resting is not swimming: the countdown must not run and the clock must not
+// walk on to step 3 while the athlete is still getting their breath back.
+K.advance(SLUG, DAY, STEPS, Date.now() + 90 * MIN);
+check('advance() waits while the athlete rests', K.openLeg(run()).i, 1);
+check('and does not roll the resting step over', K.openLeg(run()).ro, false);
+// A step nobody has started yet is not a set that ran long — it is not done.
+check('a step still waiting to start is not done',
+  K.resultOf(run(), 1, STEPS, doneAt + 90 * MIN), 'not done');
+// Tapping Start hands the rest back to the step before it. Two minutes on the
+// wall, so the hand-back is a number and not a no-op.
+const restStart = K.openLeg(run()).s;
+const prevEndBefore = K.legsFor(run(), 0)[0].e;
+restFor(2);
+tap('step-go');
+check('step-go starts the step', K.openLeg(run()).rest, false);
+check('step-go moves the leg start forward', K.openLeg(run()).s - restStart >= 2 * MIN, true);
+check('the rest is credited to the step before it',
+  K.legsFor(run(), 0)[0].e - prevEndBefore >= 2 * MIN, true);
+check('so the legs still tile the timeline with no gap',
+  K.legsFor(run(), 0)[0].e === K.legsFor(run(), 1)[0].s, true);
+// The whole reason the rest is handed back and not dropped: the parts still add
+// up to the measured total, which is what duration_min reports.
+const restTotal = K.elapsed(K.rec(SLUG, DAY), Date.now());
+check('a rest never falls into a gap between legs',
+  [0, 1].reduce((t, i) => t + K.spentOn(run(), i, restTotal), 0), restTotal);
+// Step 1 has nothing behind it, so its wait stays on step 1 rather than falling
+// into a hole between legs — the actuals must still sum to duration_min.
+K.put(SLUG, DAY, null);
+tap('start');
+const firstLegStart = K.openLeg(run()).s;
+const first = K.rec(SLUG, DAY);
+first.run.legs[0].rest = true;          // pretend the app opened it, not the tap
+K.put(SLUG, DAY, first);
+restFor(3);
+tap('step-go');
+check('step 1 keeps its own wait', K.openLeg(run()).s, firstLegStart);
+check('and step 1 still accounts for the whole clock',
+  K.spentOn(run(), 0, K.elapsed(K.rec(SLUG, DAY), Date.now())),
+  K.elapsed(K.rec(SLUG, DAY), Date.now()));
+
 // Restart step: the step's countdown starts over and the training clock keeps
-// running. The athlete is still in the water, so those minutes were really swum
-// and duration_min must stay a measurement.
+// running. Two cases, and they record the time differently on purpose.
+//
+// Case 1 — the app moved on by itself and the athlete wants THIS step from the
+// top. They were never on it, so the time up to the tap belongs to the step
+// before it.
+K.put(SLUG, DAY, null);
+tap('start');
+tap('step-done');                                  // step 1 opens as rest
+const beforeRestart = K.legsFor(run(), 0)[0].e;
+restFor(4);
+tap('restart');
+const rr = K.rec(SLUG, DAY);
+check('restart keeps the session running', K.state(rr), 'running');
+check('restart stays on the same step', K.openLeg(rr.run).i, 1);
+check('restart on an unstarted step does not split it', K.legsFor(rr.run, 1).length, 1);
+check('the time up to the tap goes to the previous step',
+  K.legsFor(rr.run, 0)[0].e - beforeRestart >= 4 * MIN, true);
+check('and the legs still meet with no gap',
+  K.legsFor(rr.run, 0)[0].e === K.legsFor(rr.run, 1)[0].s, true);
+check('restart clears the rolled-over flag', K.openLeg(rr.run).ro, false);
+check('restart leaves the step waiting to be started', K.openLeg(rr.run).rest, false);
+
+// Case 2 — the athlete HAD started the step and wants another go at the set.
+// That time was really swum here, so it stays on this step as a first stint and
+// only the countdown starts over.
 K.put(SLUG, DAY, null);
 tap('start');
 // Backdate the session by 20 minutes so a reset of the clock is unmistakable —
@@ -281,15 +373,13 @@ rs.segments[0].s = segsBefore;
 K.put(SLUG, DAY, rs);
 tap('restart');
 const re = K.rec(SLUG, DAY);
-check('restart keeps the session running', K.state(re), 'running');
 check('restart never touches the clock segments', re.segments.length, 1);
 check('restart keeps the original start time', re.segments[0].s, segsBefore);
 // The measured training time must carry straight on through a restart.
 check('restart leaves the elapsed time alone',
   K.elapsed(re, Date.now()) >= 20 * MIN, true);
-check('restart stays on the same step', K.openLeg(re.run).i, 0);
 // A second stint, not a replacement: the time already spent stays on the record.
-check('restart splits the leg rather than replacing it', K.legsFor(re.run, 0).length, 2);
+check('restart splits a started leg rather than replacing it', K.legsFor(re.run, 0).length, 2);
 check('restart closes the earlier stint', K.legsFor(re.run, 0)[0].e != null, true);
 check('restart does not flag the step as rolled over', K.legsFor(re.run, 0)[0].ro, false);
 // The point of splitting: the step's actual still counts every minute on it, so
@@ -306,15 +396,80 @@ check('a restarted step reports once in the log', (K.logBlock(rEnd, STEPS).match
 // An unplanned session has no step to restart, and a tap must not invent a run.
 K.put(SLUG, DAY, null);
 delete widget.dataset.steps;
-tap('start'); tap('restart');
+tap('start'); tap('restart'); tap('step-go');
 check('restart without a run does nothing', K.rec(SLUG, DAY).run, undefined);
 widget.dataset.steps = JSON.stringify(STEPS);
 // Nothing started yet: restart must not create a record out of nothing.
 K.put(SLUG, DAY, null);
-tap('restart');
+tap('restart'); tap('step-go');
 check('restart on an idle clock does nothing', K.rec(SLUG, DAY), null);
 
+// A step nobody ever started is reported as not done, with no invented actual —
+// the log must never claim a set happened because a leg sat against it.
+const never = { segments: [{ s: at(0), e: at(20) }], done: true, plannedMin: 44,
+  run: { id: 'x', legs: [
+    { i: 0, s: 0, e: S(720), auto: false, rest: false, ro: false, re: false },
+    { i: 1, s: S(720), e: S(1200), auto: false, rest: true, ro: false, re: false },
+  ] } };
+const nb = K.logBlock(never, STEPS);
+check('a never-started step has no actual', /\| 2 \| Main 6x200 @3:20 \| 28:00 \| – \| not done \|/.test(nb), true);
+check('and it counts as missed, not confirmed', /steps_confirmed: 1\nsteps_missed: 2/.test(nb), true);
+
 K.put(SLUG, DAY, null);
+
+// ---------- the live row ----------
+//
+// What the current step actually says and offers. There is no headless browser
+// here, so the painting cannot be checked — but the wording and the buttons are
+// decided in one pure function, and those are what the athlete acts on with wet
+// hands. The rule that matters: a resting step offers a way to START, a running
+// one a way to be DONE, and never both.
+const faceRun = { id: 'x', legs: [
+  { i: 0, s: 0, e: S(700), auto: false, rest: false, ro: false, re: false },
+  { i: 1, s: S(700), e: null, auto: false, rest: true, ro: false, re: false },
+] };
+const resting = K.runFace(STEPS, faceRun, S(800), 1, faceRun.legs[1]);
+check('a resting step is marked resting', resting.resting, true);
+check('a resting step offers Start', /data-clock-btn="step-go"/.test(resting.actions), true);
+check('a resting step never offers Done', /step-done/.test(resting.actions), false);
+// The rest belongs to the previous step, and the row says so rather than leaving
+// the athlete to wonder where the minutes went.
+check('a resting step says where the time is going', /step 1/.test(resting.note), true);
+check('a resting step offers the way back', /data-clock-btn="step-back"/.test(resting.actions), true);
+// No countdown while resting: the bar must not creep, and the badge must not
+// pretend a step that has not begun is 40% through.
+check('a resting step draws no progress', resting.pct, 0);
+check('a resting step shows the estimate, not a countdown', resting.badge, 'est 28:00');
+
+const midRun = { id: 'x', legs: [{ i: 1, s: 0, e: null, auto: false, rest: false, ro: false, re: false }] };
+const going = K.runFace(STEPS, midRun, S(600), 1, midRun.legs[0]);
+check('a running step offers Done', /data-clock-btn="step-done"/.test(going.actions), true);
+check('a running step offers Restart', /data-clock-btn="restart"/.test(going.actions), true);
+check('a running step never offers Start', /step-go/.test(going.actions), false);
+check('the badge counts down', going.badge, '18:00');
+check('the meter tracks the estimate', going.pct, 36);
+check('under the estimate is not flagged over', going.over, false);
+// Over the estimate is information, not a failure: it says how far over, and the
+// number keeps its sign so nobody reads 4:00 over as 4:00 left.
+const over = K.runFace(STEPS, midRun, S(2000), 1, midRun.legs[0]);
+check('over the estimate is flagged', over.over, true);
+check('and says how far over', over.badge, '+5:20');
+check('the meter stops at full', over.pct, 100);
+// The last step has nothing to advance to, so Done ends the session and the row
+// says that instead of promising a next step that does not exist.
+const lastRun = { id: 'x', legs: [{ i: 2, s: 0, e: null, auto: false, rest: false, ro: false, re: false }] };
+const last = K.runFace(STEPS, lastRun, S(100), 2, lastRun.legs[0]);
+check('the last step finishes rather than advancing', /finish/.test(last.actions), true);
+check('and says it is the last one', /Last step/.test(last.next), true);
+// After a restart the countdown is fresh but the minutes already on the step are
+// not hidden — a clean countdown must never imply they never happened.
+const reRun = { id: 'x', legs: [
+  { i: 1, s: 0, e: S(600), auto: false, rest: false, ro: false, re: false },
+  { i: 1, s: S(600), e: null, auto: false, rest: false, ro: false, re: false },
+] };
+const restarted = K.runFace(STEPS, reRun, S(900), 1, reRun.legs[1]);
+check('a restarted step counts down from the estimate again', restarted.badge, '23:00');
+check('but still reports the total time on it', /15:00 on it in total/.test(restarted.note), true);
 
 // Readout formatting: mm:ss under an hour, h:mm:ss over it.
 check('hhmmss(0)', K.hhmmss(0), '0:00');

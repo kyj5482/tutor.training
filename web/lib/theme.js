@@ -298,9 +298,13 @@ tbody tr:hover{background:var(--surface-2)}
 .tile .spark{margin-top:6px}
 
 /* ---------- now card (the hero on Schedule) ---------- */
+/* --pad is the card's own horizontal padding, published so a sticky child can
+   bleed back out to the card edges instead of letting the list scroll past in
+   the gutters beside it. */
 .now{
+  --pad:20px;
   background:var(--surface-1);border:1px solid var(--border);border-radius:var(--radius-lg);
-  padding:18px 20px;box-shadow:var(--shadow-md);margin:12px 0 16px;
+  padding:18px var(--pad);box-shadow:var(--shadow-md);margin:12px 0 16px;
   border-top:4px solid var(--accent);
 }
 .now .when{
@@ -314,13 +318,26 @@ tbody tr:hover{background:var(--surface-2)}
 
 /* ---------- clock ---------- */
 .clock{margin:14px 0 0;border-top:1px solid var(--border);padding-top:14px}
+/* State on the left, elapsed on the right — and during a run the pair sticks
+   below the app bar, so the total is in the same top-right place all session
+   while the step list scrolls underneath it. */
+.clock .head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+/* Bleeding out to the card edge (--pad) matters: a sticky strip inset from the
+   sides lets the list scroll past in the gutters beside it, which reads as a
+   glitch. Its own surface is a shade up so the steps pass behind, not through. */
+.clock.running .head{
+  position:sticky;top:56px;z-index:20;
+  margin:0 calc(var(--pad,0px) * -1);padding:7px var(--pad,0px);
+  background:var(--surface-1);border-bottom:1px solid var(--border);
+}
 .clock .readout{
   font-size:2.6rem;font-weight:650;letter-spacing:-.03em;line-height:1;
   font-variant-numeric:tabular-nums;display:block;
 }
+.clock.running .readout{font-size:2rem}
 .clock .state{
   display:inline-flex;align-items:center;gap:7px;font-size:.82rem;font-weight:700;
-  color:var(--text-secondary);margin:0 0 4px;
+  color:var(--text-secondary);margin:0;
 }
 .clock .state .bulb{width:9px;height:9px;border-radius:99px;background:var(--deemph);flex:none}
 .clock.running .state{color:var(--live)}
@@ -328,57 +345,35 @@ tbody tr:hover{background:var(--surface-2)}
 .clock .meta{color:var(--text-muted);font-size:.82rem;margin:6px 0 0;font-variant-numeric:tabular-nums}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
 .timer-stage{
-  text-align:center;padding:26px 18px;background:var(--surface-1);
+  --pad:18px;
+  text-align:center;padding:26px var(--pad);background:var(--surface-1);
   border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-md);
 }
 /* On the Timer screen the clock IS the card, so it drops the divider it needs
    when it sits at the bottom of the now-card. */
 .clock.timer-clock{margin:0;border-top:0;padding-top:0}
 .timer-stage .readout{font-size:3rem}
-.timer-stage .state{justify-content:center}
 .timer-stage .btn-row{justify-content:center;max-width:420px;margin:18px auto 0}
 .timer-stage .copy-box{text-align:left}
+/* With the step list in the card, centred text stops making sense — the list is
+   read line by line — but the big idle readout still wants the middle. */
+.timer-stage.with-steps{text-align:left}
+.timer-stage.with-steps .steplist{margin-top:14px}
+.timer-stage:not(.with-steps) .state{justify-content:center}
+.timer-stage:not(.with-steps) .clock .head{flex-direction:column;align-items:center;gap:2px}
 
-/* ---------- step runner (the current step, inside the clock card) ---------- */
-/* On Timer this is the biggest thing after the readout: it answers "what am I
-   doing right now", which is the whole reason the phone is out at the pool. */
-.runner{
-  margin:14px 0 0;padding:12px 14px;text-align:left;
-  background:var(--surface-2);border-radius:var(--radius-md);
-  border-left:3px solid var(--accent);
-}
-.runner .pos{
-  display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin:0;
-  font-size:.74rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;
-  color:var(--accent);
-}
-.runner .pos .left{
-  text-transform:none;letter-spacing:0;font-size:.8rem;color:var(--text-secondary);
-  font-variant-numeric:tabular-nums;text-align:right;
-}
-/* Over the estimate is information, not a failure — it gets the warning colour
-   and the word "over", never red and never a scolding. */
-.runner .pos .left.over{color:var(--text-primary);font-weight:700}
-.runner .lbl{margin:5px 0 0;font-weight:650;font-size:1.02rem;line-height:1.35}
-.runner .meter{margin:9px 0 5px;height:8px}
-.runner .meter>span.over{background:var(--warning)}
-.runner .nx{margin:0;font-size:.82rem;color:var(--text-muted)}
-.runner .mv{margin:8px 0 0;font-size:.86rem;font-weight:600}
-.runner .btn-row{margin:11px 0 0}
-.runner .btn.back{border-color:var(--warning);color:var(--text-primary)}
-.timer-stage .runner{margin:16px 0 0}
-
-/* Restart is the rare one: it is always last, and it takes its natural width
-   instead of an equal third, so on a narrow phone it wraps below Pause and
-   Finish rather than pushing one of them onto a line of its own. */
-.clock .btn-row .btn.restart{order:9;flex:0 0 auto;min-width:0;font-size:.88rem}
-
-/* ---------- step list (today's plan, in order) ---------- */
+/* ---------- step list (today's plan, in order — and the runner) ---------- */
+/* Out of the water this is the plan. During a session it IS the runner: the row
+   being swum grows, takes the buttons, and is scrolled to the middle of the
+   screen, while the elapsed total stays pinned top-right in .clock .head. One
+   place to look, which is what a phone propped on a kickboard needs.
+   Reading order is deliberate: the time and the set, then the meter, then the
+   buttons — a thumb reaches the bottom of the row, an eye starts at the top. */
 .steplist{list-style:none;margin:10px 0 0;padding:0;counter-reset:none}
 .steplist li{
   display:flex;gap:11px;align-items:flex-start;padding:11px 12px;margin:7px 0;
   background:var(--surface-2);border-radius:var(--radius-md);
-  border-left:3px solid transparent;
+  border-left:3px solid transparent;scroll-margin:96px;
 }
 .steplist li .n{
   flex:none;width:23px;height:23px;border-radius:99px;background:var(--surface-1);
@@ -387,16 +382,34 @@ tbody tr:hover{background:var(--surface-2)}
   font-variant-numeric:tabular-nums;
 }
 .steplist li .b{flex:1;min-width:0}
-.steplist li .t{display:block;font-size:.92rem;line-height:1.45}
+/* The set line and its time share a row, so the time is top-right of the step
+   and stays there when the row grows into the live card. */
+.steplist li .hd{display:flex;gap:10px;align-items:baseline;justify-content:space-between}
+.steplist li .t{flex:1;min-width:0;display:block;font-size:.92rem;line-height:1.45}
 .steplist li .nt{display:block;font-size:.82rem;color:var(--text-muted);margin-top:2px}
 .steplist li .s{
-  display:block;margin-top:4px;font-size:.78rem;font-weight:700;
+  flex:none;font-size:.78rem;font-weight:700;text-align:right;
   color:var(--text-muted);font-variant-numeric:tabular-nums;
 }
 .steplist li .s.good{color:var(--good-text)}
 .steplist li .s.warn{color:var(--text-primary)}
+/* Empty until the runtime fills it, and empty again the moment the step is not
+   the current one — so the margin has to come from the content, not the box. */
+.steplist li .live:empty{display:none}
+.steplist li .live .meter{margin:10px 0 6px;height:8px}
+.steplist li .live .meter>span.over{background:var(--warning)}
+/* Resting: nothing is counting down, so the bar is not drawn as progress. */
+.steplist li .live .meter.idle{background:var(--surface-1);border:1px dashed var(--border);height:6px}
+.steplist li .live .lv{margin:0;font-size:.86rem;font-weight:600;color:var(--text-secondary)}
+.steplist li .live .nx{margin:9px 0 0;font-size:.8rem;color:var(--text-muted)}
+.steplist li .live .btn-row{margin:12px 0 0}
+/* Done is the one to hit with a wet hand; Restart is the rare one, so it takes
+   its natural width on a line of its own rather than an equal half. */
+.steplist li .live .btn.restart{flex:0 0 auto;min-width:0;font-size:.86rem;min-height:44px}
+.steplist li .live .btn.back{flex:0 0 auto;min-width:0;border-color:var(--warning);color:var(--text-primary)}
+
 /* Status is never colour-alone (DESIGN 2.6): a finished step swaps its number
-   for a tick, and the step in progress says "so far" in its own status line. */
+   for a tick, and the step in progress says what is left in words. */
 .steplist li.is-now{background:var(--accent-quiet);border-left-color:var(--accent)}
 .steplist li.is-now .n{background:var(--accent);color:var(--accent-ink);border-color:transparent}
 .steplist li.is-now .t{font-weight:650}
@@ -404,6 +417,53 @@ tbody tr:hover{background:var(--surface-2)}
 /* font-size:0 hides the digit the tick replaces; the ::before restores a size. */
 .steplist li.is-done .n{background:var(--surface-1);color:var(--good-text);font-size:0}
 .steplist li.is-done .n::before{content:"✓";font-size:.86rem}
+
+/* During a run the current step is the screen. It grows, the others recede to
+   context — not hidden, because "what is coming" is half of why the list is
+   there, but plainly not the thing being done now. */
+.steplist.is-running li{opacity:.62;padding:9px 12px}
+.steplist.is-running li .t{font-size:.88rem}
+.steplist.is-running li.is-now{
+  opacity:1;padding:15px 15px;margin:12px 0;
+  border:1px solid var(--accent);border-left-width:3px;box-shadow:var(--shadow-sm);
+}
+.steplist.is-running li.is-now .n{width:27px;height:27px;font-size:.82rem}
+.steplist.is-running li.is-now .t{font-size:1.06rem;line-height:1.35}
+.steplist.is-running li.is-now .s{font-size:1.35rem;font-weight:700;letter-spacing:-.02em;color:var(--accent)}
+.steplist.is-running li.is-now .s.warn{color:var(--text-primary)}
+/* Resting is a state of its own, and it says so in the border as well as the
+   words: a dashed edge for "waiting for you", solid for "swimming now". */
+.steplist.is-running li.is-now.is-resting{border-style:dashed;background:var(--surface-2)}
+.steplist.is-running li.is-now.is-resting .s{color:var(--text-secondary)}
+/* Enough room below the last step for the current one to actually reach the
+   middle of the screen when it is the last one. */
+.steplist.is-running::after{content:"";display:block;height:26vh}
+
+/* A phone on its side has ~350px of height between the app bar and the tab bar,
+   and the current step has to fit in it whole — a Done button below the fold is
+   a Done button that does not get pressed. So the landscape row lays the set and
+   its controls side by side instead of stacking them, and everything that was
+   breathing room gives its space up. Keyed on height, not orientation, because a
+   short window on a laptop has exactly the same problem. */
+@media(max-height:560px){
+  .clock.running .readout{font-size:1.5rem}
+  .clock.running .head{padding:4px 10px}
+  .steplist.is-running li{margin:5px 0;padding:7px 10px}
+  .steplist.is-running li .t{font-size:.84rem}
+  .steplist.is-running li.is-now{padding:11px 13px;margin:9px 0}
+  .steplist.is-running li.is-now .t{font-size:.98rem}
+  .steplist.is-running li.is-now .s{font-size:1.2rem}
+  /* The set on the left, the controls on the right: two shortish columns fit a
+     landscape screen where one tall column does not. */
+  .steplist.is-running li.is-now .b{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+  .steplist.is-running li.is-now .hd{flex:1 1 190px;flex-direction:column;align-items:flex-start;gap:2px}
+  .steplist.is-running li.is-now .live{flex:1 1 240px}
+  .steplist.is-running li.is-now .live .meter{margin:2px 0 6px}
+  .steplist.is-running li.is-now .live .btn-row{margin:8px 0 0}
+  /* The next-step line is the first thing worth losing when height is scarce. */
+  .steplist.is-running li.is-now .live .nx{display:none}
+  .steplist.is-running::after{height:12vh}
+}
 
 /* Session-wide instructions, below the steps. Not timed, so deliberately not
    styled as one — no number chip, no estimate. */
